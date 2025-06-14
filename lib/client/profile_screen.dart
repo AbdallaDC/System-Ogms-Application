@@ -2,7 +2,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import 'package:iconly/iconly.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:online_garage_management_system/client/change_password_screen.dart';
 import 'package:online_garage_management_system/services/auth_services.dart';
 
 
@@ -11,196 +14,150 @@ class ClientProfileScreen extends StatelessWidget {
 
    ClientProfileScreen({super.key});
 
-  Future<void> _logout(BuildContext context) async {
-    try {
-      // Show a confirmation dialog before logging out
-      final shouldLogout = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Log Out'),
-          content: const Text('Are you sure you want to log out?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Log Out', style: TextStyle(color: Colors.red)),
-            ),
-          ],
-        ),
-      );
-
-      if (shouldLogout == true) {
-        // Show loading indicator
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (context) => const Center(child: CircularProgressIndicator()),
-        );
-
-        // Perform logout
-        await authServices.logout();
-
-        // Close loading indicator
-        if (context.mounted) Navigator.pop(context);
-
-        // Navigate to login screen
-        if (context.mounted) {
-          Navigator.pushNamedAndRemoveUntil(
-            context,
-            '/login', // Replace with your login route
-            (route) => false,
-          );
-        }
-      }
-    } catch (e) {
-      // Close loading indicator if still open
-      if (context.mounted) Navigator.pop(context);
-      
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Logout failed: ${e.toString()}')),
-        );
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
+    final gradientColors = [
+      const Color(0xFF1976D2),
+      const Color(0xFF2196F3),
+    ];
+
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 16.w),
-        child: Column(
-          children: [
-            SizedBox(height: 24.h),
-            Center(
-              child: Stack(
-                children: [
-                  Container(
-                    width: 100.w,
-                    height: 100.h,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.grey.shade200,
-                      image: DecorationImage(
-                        image: NetworkImage('https://via.placeholder.com/150'),
-                        fit: BoxFit.cover,
-                      ),
+      backgroundColor: Colors.grey.shade50,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            expandedHeight: 180.h,
+            flexibleSpace: FlexibleSpaceBar(
+              background: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: gradientColors,
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(height: kToolbarHeight),
+                      _buildProfileAvatar(),
+                      SizedBox(height: 16.h),
+                      _buildProfileName(),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                _buildProfileSection(
+                  title: 'Personal Information',
+                  children: [
+                    _buildProfileItem(
+                       onTap: (){},
+                      icon: Iconsax.user,
+                      title: 'Name',
+                      value: 'Abdiaziiz A.kadir',
+                      gradient: gradientColors,
                     ),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: Container(
-                      width: 32.w,
-                      height: 32.h,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: const Color(0xFF4361EE),
-                        border: Border.all(color: Colors.white, width: 2.w),
-                      ),
-                      child: Center(
-                        child: Icon(
-                          Iconsax.camera,
-                          size: 16.sp,
-                          color: Colors.white,
-                        ),
-                      ),
+                    _buildProfileItem(
+                       onTap: (){},
+                      icon: Iconsax.sms,
+                      title: 'Email',
+                      value: 'azeez.abdi@gmail.com',
+                      gradient: gradientColors,
                     ),
-                  ),
-                ],
-              ),
+                    _buildProfileItem(
+                       onTap: (){},
+                      icon: Iconsax.call,
+                      title: 'Phone',
+                      value: '+252613963612',
+                      gradient: gradientColors,
+                    ),
+                  ],
+                ),
+                SizedBox(height: 24.h),
+                _buildProfileSection(
+                  title: 'Security',
+                  children: [
+                    _buildProfileItem(
+                      onTap: (){
+                        Navigator.push(context, MaterialPageRoute(builder: (context)=>ChangePasswordScreen()));
+                      },
+                      icon: Iconsax.lock,
+                      title: 'Change Password',
+                      value: '••••••••',
+                      gradient: gradientColors,
+                    ),
+                    _buildProfileItem(
+                      onTap: (){},
+                      icon: Iconsax.shield,
+                      title: 'Privacy Settings',
+                      value: '',
+                      gradient: gradientColors,
+                    ),
+                  ],
+                ),
+                SizedBox(height: 32.h),
+                _buildLogoutButton(context, gradientColors),
+                SizedBox(height: 24.h),
+              ]),
             ),
-            SizedBox(height: 16.h),
-            Text(
-              'Abdiaziiz A.kadir',
-              style: TextStyle(
-                fontSize: 20.sp,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            SizedBox(height: 4.h),
-            Text(
-              'Azez.abdi@gmail.com',
-              style: TextStyle(
-                fontSize: 14.sp,
-                color: Colors.grey.shade600,
-              ),
-            ),
-            SizedBox(height: 24.h),
-            
-            // Profile Sections
-            _buildProfileSection(
-              title: 'Personal Information',
-              children: [
-                _buildProfileItem(
-                  icon: Iconsax.user,
-                  title: 'Name',
-                  value: 'Abdiaziiz A.kadir',
-                  onTap: () {},
-                ),
-                _buildProfileItem(
-                  icon: Iconsax.sms,
-                  title: 'Email',
-                  value: 'azeez.abdi@gmail.com',
-                  onTap: () {},
-                ),
-                _buildProfileItem(
-                  icon: Iconsax.call,
-                  title: 'Phone',
-                  value: '+252613963612',
-                  onTap: () {},
-                ),
-              ],
-            ),
-            SizedBox(height: 24.h),
-            
-            _buildProfileSection(
-              title: 'Security',
-              children: [
-                _buildProfileItem(
-                  icon: Iconsax.lock,
-                  title: 'Change Password',
-                  value: '••••••••',
-                  onTap: () {},
-                ),
-                _buildProfileItem(
-                  icon: Iconsax.shield,
-                  title: 'Privacy Settings',
-                  value: '',
-                  onTap: () {},
-                ),
-              ],
-            ),
-            SizedBox(height: 24.h),
-            
-            SizedBox(
-              width: double.infinity,
-              height: 48.h,
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: Colors.red.shade400),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                ),
-                onPressed: () => _logout(context), // Call the logout function
-                child: Text(
-                  'Log Out',
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    color: Colors.red.shade400,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: 24.h),
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildProfileAvatar() {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Container(
+          width: 60.w,
+          height: 60.h,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: Colors.white.withOpacity(0.8),
+              width: 2.w,
+            ),
+           
+          ),
+          child: Icon(IconlyLight.profile, color: Colors.white,)
+        ),
+       
+      ],
+    );
+  }
+
+  Widget _buildProfileName() {
+    return Column(
+      children: [
+        Text(
+          'Abdiaziiz A.kadir',
+          style: TextStyle(
+            fontSize: 15.sp,
+            fontWeight: FontWeight.w500, 
+            color: Colors.white,
+            letterSpacing: 1,
+          ),
+        ),
+        SizedBox(height: 1.h),
+        Text(
+          'Azez.abdi@gmail.com',
+          style: TextStyle(
+            fontSize: 10.sp,
+            color: Colors.white.withOpacity(0.9),
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+      ],
     );
   }
 
@@ -212,27 +169,25 @@ class ClientProfileScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          title,
+          title.toUpperCase(),
           style: TextStyle(
-            fontSize: 16.sp,
+            fontSize: 12.sp,
             fontWeight: FontWeight.w500,
+            color: Colors.grey.shade600,
+            letterSpacing: 0.8,
           ),
         ),
         SizedBox(height: 12.h),
         Container(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(12.r),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-            border: Border.all(color: Colors.grey.shade200),
+            borderRadius: BorderRadius.circular(14.r),
+           
           ),
-          child: Column(children: children),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14.r),
+            child: Column(children: children),
+          ),
         ),
       ],
     );
@@ -243,32 +198,108 @@ class ClientProfileScreen extends StatelessWidget {
     required String title,
     required String value,
     required VoidCallback onTap,
+    required List<Color> gradient,
   }) {
-    return ListTile(
-      leading: Icon(icon, size: 20.sp, color: Colors.grey.shade600),
-      title: Text(
-        title,
-        style: TextStyle(
-          fontSize: 14.sp,
-          color: Colors.grey.shade800,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap, // Handle item tap
+        splashColor: gradient[0].withOpacity(0.1),
+        highlightColor: gradient[1].withOpacity(0.05),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 4.h),
+          child: ListTile(
+            leading: Container(
+              width: 36.w,
+              height: 36.h,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: gradient,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(10.r),
+              ),
+              child: Icon(
+                icon,
+                size: 18.sp,
+                color: Colors.white,
+              ),
+            ),
+            title: Text(
+              title,
+              style: TextStyle(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w400,
+                color: Colors.grey.shade800,
+                letterSpacing: 0.5,
+              ),
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                Icon(
+                  Iconsax.arrow_right_3,
+                  size: 16.sp,
+                  color: Colors.grey.shade500,
+                ),
+              ],
+            ),
+            contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
+            minLeadingWidth: 24.w,
+          ),
         ),
       ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: Colors.grey.shade600,
+    );
+  }
+
+  Widget _buildLogoutButton(BuildContext context, List<Color> gradient) {
+    return SizedBox(
+      width: double.infinity,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12.r),
+          gradient: LinearGradient(
+            colors: [
+              Colors.red.shade400,
+              Colors.red.shade500,
+            ],
+          ),
+          
+        
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12.r),
+            onTap: () {},
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 14.h),
+              child: Center(
+                child: Text(
+                  'Log Out',
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
             ),
           ),
-          SizedBox(width: 8.w),
-          Icon(Iconsax.arrow_right_3, size: 16.sp, color: Colors.grey.shade600),
-        ],
+        ),
       ),
-      onTap: onTap,
-      contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
     );
   }
 }

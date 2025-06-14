@@ -1,8 +1,14 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:online_garage_management_system/auth/login_screen.dart';
 
-void main() {
+
+
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  //await NotificationService().initialize(); 
   runApp(const MyApp());
 }
 

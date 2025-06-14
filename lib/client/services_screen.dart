@@ -1,467 +1,17 @@
-// // import 'package:flutter/material.dart';
-// // import 'package:flutter_screenutil/flutter_screenutil.dart';
-// // import 'package:iconsax/iconsax.dart';
-
-// // class ClientServicesScreen extends StatefulWidget {
-// //   const ClientServicesScreen({super.key});
-
-// //   @override
-// //   State<ClientServicesScreen> createState() => _ClientServicesScreenState();
-// // }
-
-// // class _ClientServicesScreenState extends State<ClientServicesScreen> {
-// //   int _currentTab = 0;
-// //   bool _isLoading = false;
-
-// //   final List<Map<String, dynamic>> _services = [
-// //     {
-// //       "service_name": "Wash",
-// //       "description": "Wash different type of cars",
-// //       "price": 2.0,
-// //     },
-// //     {
-// //       "service_name": "Oil Change",
-// //       "description": "Full synthetic oil change with filter replacement",
-// //       "price": 35.0,
-// //     },
-// //     {
-// //       "service_name": "Tire Rotation",
-// //       "description": "Rotate all four tires and check pressure",
-// //       "price": 15.0,
-// //     },
-// //     {
-// //       "service_name": "Brake Inspection",
-// //       "description": "Complete brake system inspection",
-// //       "price": 25.0,
-// //     },
-// //   ];
-
-// //   @override
-// //   Widget build(BuildContext context) {
-// //     return Scaffold(
-// //       backgroundColor: Colors.white,
-// //       appBar: AppBar(
-// //         centerTitle: true,
-// //         title: Text(
-// //           'Our Services',
-// //           style: TextStyle(
-// //             fontSize: 16.sp,
-// //             fontWeight: FontWeight.w300,
-// //             letterSpacing: 0.5,
-// //             color: Colors.grey.shade800,
-// //           ),
-// //         ),
-// //         backgroundColor: Colors.white,
-// //         elevation: 0,
-// //         actions: [
-// //           IconButton(
-// //             icon: Icon(Iconsax.search_normal, 
-// //                       size: 22.sp, 
-// //                       color: Colors.grey.shade600),
-// //             onPressed: () {},
-// //           ),
-// //         ],
-// //       ),
-// //       body: Padding(
-// //         padding: EdgeInsets.symmetric(horizontal: 16.sp),
-// //         child: Column(
-// //           children: [
-// //             SizedBox(height: 20.h),
-// //             // Filter Tabs (simplified since we only have basic fields)
-// //             Container(
-// //               height: 40.h,
-// //               decoration: BoxDecoration(
-// //                 color: Colors.white,
-// //                 borderRadius: BorderRadius.circular(8.r),
-// //                 border: Border.all(color: Colors.grey.shade200),
-// //               ),
-// //               child: Row(
-// //                 children: [
-// //                   _buildTabItem('All', 0),
-// //                   _buildDivider(),
-// //                   _buildTabItem('Popular', 1),
-// //                   _buildDivider(),
-// //                   _buildTabItem('Affordable', 2),
-// //                 ],
-// //               ),
-// //             ),
-// //             SizedBox(height: 16.h),
-// //             // Services List
-// //             Expanded(
-// //               child: ListView.separated(
-// //                 itemCount: _services.length,
-// //                 separatorBuilder: (_, __) => SizedBox(height: 12.h),
-// //                 itemBuilder: (_, index) => _buildServiceCard(_services[index]),
-// //               ),
-// //             ),
-// //           ],
-// //         ),
-// //       ),
-// //     );
-// //   }
-
-// //   Widget _buildServiceCard(Map<String, dynamic> service) {
-// //     return Container(
-// //       padding: EdgeInsets.all(16.sp),
-// //       decoration: BoxDecoration(
-// //         color: Colors.white,
-// //         borderRadius: BorderRadius.circular(12.r),
-// //         boxShadow: [
-// //           BoxShadow(
-// //             color: Colors.grey.withOpacity(0.05),
-// //             blurRadius: 10,
-// //             offset: const Offset(0, 4),
-// //           ),
-// //         ],
-// //         border: Border.all(color: Colors.grey.shade200),
-// //       ),
-// //       child: Column(
-// //         children: [
-// //           Row(
-// //             children: [
-// //               Container(
-// //                 width: 40.w,
-// //                 height: 40.h,
-// //                 decoration: BoxDecoration(
-// //                   color: Colors.blue.withOpacity(0.1),
-// //                   borderRadius: BorderRadius.circular(8.r),
-// //                 ),
-// //                 child: Center(
-// //                   child: Icon(
-// //                     Iconsax.setting_2,
-// //                     size: 20.sp,
-// //                     color: Colors.blue,
-// //                   ),
-// //                 ),
-// //               ),
-// //               SizedBox(width: 12.w),
-// //               Expanded(
-// //                 child: Column(
-// //                   crossAxisAlignment: CrossAxisAlignment.start,
-// //                   children: [
-// //                     Text(
-// //                       service['service_name'],
-// //                       style: TextStyle(
-// //                         fontSize: 14.sp,
-// //                         fontWeight: FontWeight.w600,
-// //                         color: Colors.grey.shade800,
-// //                       ),
-// //                     ),
-// //                     SizedBox(height: 4.h),
-// //                     Text(
-// //                       '\$${service['price'].toStringAsFixed(2)}',
-// //                       style: TextStyle(
-// //                         fontSize: 12.sp,
-// //                         color: Colors.grey.shade600,
-// //                       ),
-// //                     ),
-// //                   ],
-// //                 ),
-// //               ),
-// //               Container(
-// //                 padding: EdgeInsets.symmetric(
-// //                   horizontal: 8.w, 
-// //                   vertical: 4.h
-// //                 ),
-// //                 decoration: BoxDecoration(
-// //                   color: Colors.blue.withOpacity(0.1),
-// //                   borderRadius: BorderRadius.circular(4.r),
-// //                 ),
-// //                 child: Text(
-// //                   'Book',
-// //                   style: TextStyle(
-// //                     fontSize: 12.sp,
-// //                     color: Colors.blue,
-// //                     fontWeight: FontWeight.w500,
-// //                   ),
-// //                 ),
-// //               ),
-// //             ],
-// //           ),
-// //           SizedBox(height: 12.h),
-// //           Divider(color: Colors.grey.shade200),
-// //           SizedBox(height: 12.h),
-// //           Row(
-// //             children: [
-// //               Icon(Iconsax.document_text, 
-// //                    size: 14.sp, 
-// //                    color: Colors.grey.shade500),
-// //               SizedBox(width: 4.w),
-// //               Expanded(
-// //                 child: Text(
-// //                   service['description'],
-// //                   style: TextStyle(
-// //                     fontSize: 12.sp,
-// //                     color: Colors.grey.shade600,
-// //                   ),
-// //                 ),
-// //               ),
-// //             ],
-// //           ),
-// //         ],
-// //       ),
-// //     );
-// //   }
-
-// //   Widget _buildTabItem(String label, int index) {
-// //     final isSelected = _currentTab == index;
-// //     return Expanded(
-// //       child: GestureDetector(
-// //         onTap: () => setState(() => _currentTab = index),
-// //         child: Container(
-// //           decoration: BoxDecoration(
-// //             color: isSelected ? Colors.blue.withOpacity(0.1) : null,
-// //             borderRadius: BorderRadius.circular(6.r),
-// //           ),
-// //           child: Center(
-// //             child: Text(
-// //               label,
-// //               style: TextStyle(
-// //                 fontSize: 12.sp,
-// //                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-// //                 color: isSelected ? Colors.blue : Colors.grey.shade600,
-// //               ),
-// //             ),
-// //           ),
-// //         ),
-// //       ),
-// //     );
-// //   }
-
-// //   Widget _buildDivider() {
-// //     return Container(
-// //       width: 1.w,
-// //       height: 20.h,
-// //       color: Colors.grey.shade200,
-// //     );
-// //   }
-// // }
-
-
-// import 'package:flutter/material.dart';
-// import 'package:flutter_screenutil/flutter_screenutil.dart';
-// import 'package:iconsax/iconsax.dart';
-// import 'package:online_garage_management_system/model/services_model.dart';
-// import 'package:online_garage_management_system/services/services_api.dart';
-
-
-// class ClientServicesScreen extends StatefulWidget {
-//   const ClientServicesScreen({super.key});
-
-//   @override
-//   State<ClientServicesScreen> createState() => _ClientServicesScreenState();
-// }
-
-// class _ClientServicesScreenState extends State<ClientServicesScreen> {
-//   int _currentTab = 0;
-//   bool _isLoading = true;
-//   List<ServiceModel> _services = [];
-
-//   @override
-//   void initState() {
-//     super.initState();
-//     _fetchServices();
-//   }
-
-//   Future<void> _fetchServices() async {
-//     try {
-//       final services = await ServiceApi().fetchServices();
-//       setState(() {
-//         _services = services;
-//         _isLoading = false;
-//       });
-//     } catch (e) {
-//       setState(() => _isLoading = false);
-//       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: $e")));
-//     }
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       backgroundColor: Colors.white,
-//       appBar: AppBar(
-//         centerTitle: true,
-//         title: Text(
-//           'Our Services',
-//           style: TextStyle(
-//             fontSize: 16.sp,
-//             fontWeight: FontWeight.w300,
-//             letterSpacing: 0.5,
-//             color: Colors.grey.shade800,
-//           ),
-//         ),
-//         backgroundColor: Colors.white,
-//         elevation: 0,
-//         actions: [
-//           IconButton(
-//             icon: Icon(Iconsax.search_normal, size: 22.sp, color: Colors.grey.shade600),
-//             onPressed: () {},
-//           ),
-//         ],
-//       ),
-//       body: _isLoading
-//           ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
-//           : Padding(
-//               padding: EdgeInsets.symmetric(horizontal: 16.sp),
-//               child: Column(
-//                 children: [
-//                   SizedBox(height: 20.h),
-//                   _buildTabs(),
-//                   SizedBox(height: 16.h),
-//                   Expanded(
-//                     child: ListView.separated(
-//                       itemCount: _services.length,
-//                       separatorBuilder: (_, __) => SizedBox(height: 12.h),
-//                       itemBuilder: (_, index) => _buildServiceCard(_services[index]),
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             ),
-//     );
-//   }
-
-//   Widget _buildTabs() {
-//     return Container(
-//       height: 40.h,
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(8.r),
-//         border: Border.all(color: Colors.grey.shade200),
-//       ),
-//       child: Row(
-//         children: [
-//           _buildTabItem('All', 0),
-//           _buildDivider(),
-//           _buildTabItem('Popular', 1),
-//           _buildDivider(),
-//           _buildTabItem('Affordable', 2),
-//         ],
-//       ),
-//     );
-//   }
-
-//   Widget _buildServiceCard(ServiceModel service) {
-//     return Container(
-//       padding: EdgeInsets.all(16.sp),
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(12.r),
-//         boxShadow: [
-//           BoxShadow(
-//             color: Colors.grey.withOpacity(0.05),
-//             blurRadius: 10,
-//             offset: const Offset(0, 4),
-//           ),
-//         ],
-//         border: Border.all(color: Colors.grey.shade200),
-//       ),
-//       child: Column(
-//         children: [
-//           Row(
-//             children: [
-//               Container(
-//                 width: 40.w,
-//                 height: 40.h,
-//                 decoration: BoxDecoration(
-//                   color: Colors.blue.withOpacity(0.1),
-//                   borderRadius: BorderRadius.circular(8.r),
-//                 ),
-//                 child: Center(
-//                   child: Icon(Iconsax.setting_2, size: 20.sp, color: Colors.blue),
-//                 ),
-//               ),
-//               SizedBox(width: 12.w),
-//               Expanded(
-//                 child: Column(
-//                   crossAxisAlignment: CrossAxisAlignment.start,
-//                   children: [
-//                     Text(
-//                       service.serviceName,
-//                       style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600, color: Colors.grey.shade800),
-//                     ),
-//                     SizedBox(height: 4.h),
-//                     Text(
-//                       '\$${service.price.toStringAsFixed(2)}',
-//                       style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//               Container(
-//                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-//                 decoration: BoxDecoration(
-//                   color: Colors.blue.withOpacity(0.1),
-//                   borderRadius: BorderRadius.circular(4.r),
-//                 ),
-//                 child: Text(
-//                   'Book',
-//                   style: TextStyle(fontSize: 12.sp, color: Colors.blue, fontWeight: FontWeight.w500),
-//                 ),
-//               ),
-//             ],
-//           ),
-//           SizedBox(height: 12.h),
-//           Divider(color: Colors.grey.shade200),
-//           SizedBox(height: 12.h),
-//           Row(
-//             children: [
-//               Icon(Iconsax.document_text, size: 14.sp, color: Colors.grey.shade500),
-//               SizedBox(width: 4.w),
-//               Expanded(
-//                 child: Text(
-//                   service.description,
-//                   style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600),
-//                 ),
-//               ),
-//             ],
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-
-//   Widget _buildTabItem(String label, int index) {
-//     final isSelected = _currentTab == index;
-//     return Expanded(
-//       child: GestureDetector(
-//         onTap: () => setState(() => _currentTab = index),
-//         child: Container(
-//           decoration: BoxDecoration(
-//             color: isSelected ? Colors.blue.withOpacity(0.1) : null,
-//             borderRadius: BorderRadius.circular(6.r),
-//           ),
-//           child: Center(
-//             child: Text(
-//               label,
-//               style: TextStyle(
-//                 fontSize: 12.sp,
-//                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-//                 color: isSelected ? Colors.blue : Colors.grey.shade600,
-//               ),
-//             ),
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-
-//   Widget _buildDivider() {
-//     return Container(
-//       width: 1.w,
-//       height: 20.h,
-//       color: Colors.grey.shade200,
-//     );
-//   }
-// }
-
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:iconsax/iconsax.dart';
+
+import 'package:online_garage_management_system/client/booking_screen.dart';
 import 'package:online_garage_management_system/model/services_model.dart';
+import 'package:online_garage_management_system/services/auth_services.dart';
 import 'package:online_garage_management_system/services/services_api.dart';
+import 'package:online_garage_management_system/services/vehicles_service.dart';
+
+
+import 'package:skeletonizer/skeletonizer.dart';
 
 class ClientServicesScreen extends StatefulWidget {
   const ClientServicesScreen({super.key});
@@ -472,27 +22,34 @@ class ClientServicesScreen extends StatefulWidget {
 
 class _ClientServicesScreenState extends State<ClientServicesScreen> {
   int _currentTab = 0;
-  late Future<List<ServiceModel>> _servicesFuture;
-  final ServiceApi _serviceApi = ServiceApi();
+  bool _isLoading = false;
+
+  List<ServiceModel> _services = [];
 
   @override
   void initState() {
     super.initState();
-    _servicesFuture = _fetchServices();
+    _loadServices();
   }
 
-  Future<List<ServiceModel>> _fetchServices() async {
+  Future<void> _loadServices() async {
+    setState(() => _isLoading = true);
     try {
-      return await _serviceApi.fetchServices();
+      final servicesApi = ServicesApi();
+      _services = await servicesApi.fetchServices();
     } catch (e) {
-      throw Exception('Failed to load services. Please try again later.');
+      debugPrint("Error fetching services: $e");
     }
+    setState(() => _isLoading = false);
   }
 
-  Future<void> _refreshServices() async {
-    setState(() {
-      _servicesFuture = _fetchServices();
-    });
+  void _showBookingForm(ServiceModel service) async {
+    final userData = await AuthServices().getUserData();
+    final userId = userData?['_id'];
+    final vehicleList = await MyVehiclesService().fetchMyVehicles();
+
+    String? selectedVehicleId;
+    DateTime? selectedDate;
   }
 
   @override
@@ -514,110 +71,62 @@ class _ClientServicesScreenState extends State<ClientServicesScreen> {
         elevation: 0,
         actions: [
           IconButton(
-            icon: Icon(Iconsax.search_normal, size: 22.sp, color: Colors.grey.shade600),
+            icon: Icon(
+              Iconsax.search_normal,
+              size: 22.sp,
+              color: Colors.grey.shade600,
+            ),
             onPressed: () {},
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: _refreshServices,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.sp),
-          child: Column(
-            children: [
-              SizedBox(height: 20.h),
-              _buildTabs(),
-              SizedBox(height: 16.h),
-              Expanded(
-                child: FutureBuilder<List<ServiceModel>>(
-                  future: _servicesFuture,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator(strokeWidth: 2));
-                    } else if (snapshot.hasError) {
-                      return _buildErrorState(snapshot.error.toString());
-                    } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                      return _buildEmptyState();
-                    } else {
-                      return _buildServicesList(snapshot.data!);
-                    }
+      body: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.sp),
+        child: Column(
+          children: [
+            SizedBox(height: 20.h),
+            // Filter Tabs (simplified since we only have basic fields)
+            Container(
+              height: 40.h,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8.r),
+                border: Border.all(color: Colors.grey.shade200),
+              ),
+              child: Row(
+                children: [
+                  _buildTabItem('All', 0),
+                  _buildDivider(),
+                  _buildTabItem('Popular', 1),
+                  _buildDivider(),
+                  _buildTabItem('Affordable', 2),
+                ],
+              ),
+            ),
+            SizedBox(height: 16.h),
+            // Services List
+            Expanded(
+              child: Skeletonizer(
+                enabled: _isLoading,
+                child: ListView.separated(
+                  itemCount: _isLoading ? 4 : _services.length,
+                  separatorBuilder: (_, __) => SizedBox(height: 12.h),
+                  itemBuilder: (_, index) {
+                    final service =
+                        _isLoading
+                            ? ServiceModel(
+                              serviceName: "",
+                              description: "",
+                              price: 0,
+                            )
+                            : _services[index];
+                    return _buildServiceCard(service);
                   },
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildErrorState(String error) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.error_outline, size: 48.sp, color: Colors.red),
-          SizedBox(height: 16.h),
-          Text(
-            'Error loading services',
-            style: TextStyle(fontSize: 16.sp, color: Colors.grey),
-          ),
-          SizedBox(height: 8.h),
-          Text(
-            error.replaceAll('Exception: ', ''),
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12.sp, color: Colors.grey),
-          ),
-          SizedBox(height: 16.h),
-          ElevatedButton(
-            onPressed: _refreshServices,
-            child: const Text('Retry'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.info_outline, size: 48.sp, color: Colors.blue),
-          SizedBox(height: 16.h),
-          Text(
-            'No services available',
-            style: TextStyle(fontSize: 16.sp, color: Colors.grey),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildServicesList(List<ServiceModel> services) {
-    return ListView.separated(
-      itemCount: services.length,
-      separatorBuilder: (_, __) => SizedBox(height: 12.h),
-      itemBuilder: (_, index) => _buildServiceCard(services[index]),
-    );
-  }
-
-  Widget _buildTabs() {
-    return Container(
-      height: 40.h,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Row(
-        children: [
-          _buildTabItem('All', 0),
-          _buildDivider(),
-          _buildTabItem('Popular', 1),
-          _buildDivider(),
-          _buildTabItem('Affordable', 2),
-        ],
       ),
     );
   }
@@ -649,7 +158,11 @@ class _ClientServicesScreenState extends State<ClientServicesScreen> {
                   borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Center(
-                  child: Icon(Iconsax.setting_2, size: 20.sp, color: Colors.blue),
+                  child: Icon(
+                    Iconsax.setting_2,
+                    size: 20.sp,
+                    color: Colors.blue,
+                  ),
                 ),
               ),
               SizedBox(width: 12.w),
@@ -668,26 +181,89 @@ class _ClientServicesScreenState extends State<ClientServicesScreen> {
                     SizedBox(height: 4.h),
                     Text(
                       '\$${service.price.toStringAsFixed(2)}',
-                      style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600),
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: Colors.grey.shade600,
+                      ),
                     ),
                   ],
                 ),
               ),
-              TextButton(
-                onPressed: () {},
-                style: TextButton.styleFrom(
-                  backgroundColor: Colors.blue.withOpacity(0.1),
+              GestureDetector(
+                onTap: () async {
+                  final userData = await AuthServices().getUserData();
+                  final userId = userData?['_id'];
+
+                  if (userId == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'User ID not found. Please log in again.',
+                        ),
+                      ),
+                    );
+                    return;
+                  }
+
+                  try {
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder:
+                          (_) => const Center(
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                    );
+
+                    await ServicesApi().createBooking(
+                      userId,
+                      service.id!,
+                    ); // ✅ USE createBooking
+
+                    Navigator.pop(context); // close loader
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Booking created successfully!'),
+                        behavior: SnackBarBehavior.floating,
+                        backgroundColor: Colors.green,
+                      ),
+                    );
+
+                    // Optional: Navigate to MyBookings
+                    Future.delayed(Duration(milliseconds: 500), () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ClientBookingScreen(),
+                        ),
+                      );
+                    });
+                  } catch (e) {
+                    Navigator.pop(context); // close loader
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Failed to create booking: $e'),
+                        behavior: SnackBarBehavior.floating,
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
+                },
+
+                child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                  shape: RoundedRectangleBorder(
+                  decoration: BoxDecoration(
+                    color: Colors.blue.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(4.r),
                   ),
-                ),
-                child: Text(
-                  'Book',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: Colors.blue,
-                    fontWeight: FontWeight.w500,
+                  child: Text(
+                    'Book',
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      color: Colors.blue,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
@@ -698,12 +274,19 @@ class _ClientServicesScreenState extends State<ClientServicesScreen> {
           SizedBox(height: 12.h),
           Row(
             children: [
-              Icon(Iconsax.document_text, size: 14.sp, color: Colors.grey.shade500),
+              Icon(
+                Iconsax.document_text,
+                size: 14.sp,
+                color: Colors.grey.shade500,
+              ),
               SizedBox(width: 4.w),
               Expanded(
                 child: Text(
                   service.description,
-                  style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600),
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: Colors.grey.shade600,
+                  ),
                 ),
               ),
             ],
@@ -714,35 +297,60 @@ class _ClientServicesScreenState extends State<ClientServicesScreen> {
   }
 
   Widget _buildTabItem(String label, int index) {
-    final isSelected = _currentTab == index;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _currentTab = index),
-        child: Container(
-          decoration: BoxDecoration(
-            color: isSelected ? Colors.blue.withOpacity(0.1) : null,
-            borderRadius: BorderRadius.circular(6.r),
-          ),
-          child: Center(
+  final isSelected = _currentTab == index;
+  return Expanded(
+    child: GestureDetector(
+      onTap: () => setState(() => _currentTab = index),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeInOut,
+        margin: EdgeInsets.symmetric(horizontal: 2.w),
+        decoration: BoxDecoration(
+          gradient: isSelected
+              ? const LinearGradient(
+                  colors: [
+                    Color(0xFF1976D2),
+                    Color(0xFF2196F3),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : LinearGradient(
+                  colors: [
+                    Colors.grey.shade100,
+                    Colors.grey.shade100,
+                  ],
+                ),
+          borderRadius: BorderRadius.circular(6.r),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFF1976D2).withOpacity(0.2),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  )
+                ]
+              : null,
+        ),
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 8.h),
             child: Text(
               label,
               style: TextStyle(
                 fontSize: 12.sp,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                color: isSelected ? Colors.blue : Colors.grey.shade600,
+                fontWeight: isSelected ? FontWeight.w300 : FontWeight.w300,
+                color: isSelected ? Colors.white : Colors.grey.shade700,
               ),
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildDivider() {
-    return Container(
-      width: 1.w,
-      height: 20.h,
-      color: Colors.grey.shade200,
-    );
+    return Container(width: 1.w, height: 20.h, color: Colors.grey.shade200);
   }
 }

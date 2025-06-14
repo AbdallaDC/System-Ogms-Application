@@ -5,9 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthServices {
-  static const String _baseUrl = 'https://online-garage-backend.onrender.com/api/v1/auth/';
- //static const String _baseUrl = ' http://localhost:8800/api/v1/auth';
- 
+static const String _baseUrl = 'https://online-garage-backend.onrender.com/api/v1/auth/';
+
+  //static const String _baseUrl = 'http://localhost:8800/api/v1/auth/';
+  Dio get dio => _dio;
   late final Dio _dio;
 
   AuthServices() {
@@ -44,7 +45,9 @@ class AuthServices {
     required String name,
     required String email,
     required String phone,
+    required String address,
     required String password,
+
   }) async {
     try {
       final response = await _dio.post(
@@ -54,7 +57,9 @@ class AuthServices {
           'email': email,
           'role': 'customer',
           'phone': phone,
+          'address': address,
           'password': password,
+          
         },
       );
 

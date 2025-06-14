@@ -1,10 +1,11 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:iconsax/iconsax.dart';
-import 'package:online_garage_management_system/admin/dashboard%20.dart';
 import 'package:online_garage_management_system/auth/login_screen.dart';
-import 'package:online_garage_management_system/client/Home_client.dart';
 import 'package:online_garage_management_system/services/auth_services.dart';
+
 
 class RegisterScreen extends StatefulWidget {
   RegisterScreen({super.key});
@@ -16,6 +17,7 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _addressController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
@@ -39,7 +41,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 blendMode: BlendMode.srcIn,
                 shaderCallback:
                     (bounds) => const LinearGradient(
-                      colors: [Color(0xFF4361EE), Color(0xFF3A0CA3)],
+                      colors: [
+                        Color(0xFF1976D2),
+        Color(0xFF2196F3),
+                        ],
                       stops: [0, 1],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -47,7 +52,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: Text(
                   "Create Account",
                   style: TextStyle(
-                    fontSize: 32.sp,
+                    fontSize: 27.sp,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
                   ),
@@ -60,8 +65,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               Text(
                 "Join our garage management system",
                 style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w400,
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w300,
                   color: Colors.grey.shade600,
                 ),
               ),
@@ -82,6 +87,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 icon: Iconsax.sms,
                 hintText: 'Email',
                 controller: _emailController,
+              ),
+               SizedBox(height: 20.h),
+
+                // Email Field
+              _buildTextField(
+                icon: Iconsax.location,
+                hintText: 'address',
+                controller: _addressController,
               ),
 
               SizedBox(height: 20.h),
@@ -114,7 +127,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12.r),
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF4361EE), Color(0xFF3A0CA3)],
+                    colors: [
+                      Color(0xFF1976D2),
+        Color(0xFF2196F3),
+                      ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -131,10 +147,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             final response = await authService.registerUser(
                               name: _nameController.text,
                               email: _emailController.text,
+                              address: _addressController.text,
                               phone: _phoneController.text,
                               password: _passwordController.text,
                             );
-
                             setState(() => _isLoading = false);
 
                             if (response['success']) {

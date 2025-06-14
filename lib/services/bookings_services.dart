@@ -1,34 +1,87 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/material.dart';
 import 'package:online_garage_management_system/model/booking_model.dart';
+import 'package:online_garage_management_system/services/auth_services.dart';
 
-class MyBookingsService {
-  final Dio _dio = Dio();
-  final storage = const FlutterSecureStorage();
+import 'package:shared_preferences/shared_preferences.dart';
 
-  Future<List<BookingModel>> fetchMyBookings() async {
-    try {
-      final token = await storage.read(key: 'token');
-      if (token == null) throw Exception("Token not found");
+class MyBookingsServiceApi {
+  static const String _baseUrl = 'https://online-garage-backend.onrender.com/api/v1';
+  final Dio _dio;
 
-      final response = await _dio.get(
-        'https://online-garage-backend.onrender.com/api/v1/bookings',
-        options: Options(
-          headers: {
-            'Authorization': 'Bearer $token',
-            'Content-Type': 'application/json',
-          },
-        ),
-      );
-
-      if (response.statusCode == 200) {
-        final List<dynamic> data = response.data['bookings'];
-        return data.map((e) => BookingModel.fromJson(e)).toList(); // 💥 important line
-      } else {
-        throw Exception("Failed to fetch bookings");
-      }
-    } catch (e) {
-      throw Exception("Error fetching bookings: $e");
-    }
+  MyBookingsServiceApi()
+      : _dio = Dio(
+          BaseOptions(
+            baseUrl: _baseUrl,
+            connectTimeout: const Duration(seconds: 30),
+            receiveTimeout: const Duration(seconds: 60),
+            headers: {'Content-Type': 'application/json'},
+          ),
+        ) {
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          final token = await AuthServices().getToken();
+          if (token != null) {
+            options.headers['Authorization'] = 'Token $token'; // match backend style
+            debugPrint('MyBookingsService: Attached token → Token $token');
+          }
+          return handler.next(options);
+        },
+        onError: (DioException e, handler) async {
+          if (e.response?.statusCode == 401) {
+            debugPrint('MyBookingsService: 401 Unauthorized. Token may be expired.');
+          }
+          return handler.next(e);
+        },
+      ),
+    );
   }
+Future<String?> getUserIdFromPrefs() async {
+  final prefs = await SharedPreferences.getInstance();
+  final userJson = prefs.getString('user_data');
+  if (userJson != null) {
+    final user = jsonDecode(userJson);
+    return user['_id']; // or 'id' depending on your backend
+  }
+  return null;
+}
+
+Future<List<BookingModel>> fetchMyBookings() async {
+  final userId = await getUserIdFromPrefs(); 
+
+  if (userId == null) {
+    throw Exception("User ID not found in local storage.");
+  }
+
+  try {
+    final response = await _dio.get('/bookings/user/$userId');
+
+    if (response.statusCode == 200) {
+      final data = response.data;
+
+      //  fallback: bookings (plural) or booking (singular)
+      final rawBookings = data['bookings'] ?? data['booking'];
+
+      if (rawBookings == null) {
+        throw Exception("No bookings found in server response.");
+      }
+
+      // auto-handle: list or single
+      final List<dynamic> bookingsList = rawBookings is List
+          ? rawBookings
+          : [rawBookings]; // wrap single object
+
+      return bookingsList.map((e) => BookingModel.fromJson(e)).toList();
+    } else {
+      throw Exception("Failed to fetch bookings. Status code: ${response.statusCode}");
+    }
+  } on DioException catch (e) {
+    final msg = e.response?.data['message'] ?? e.message;
+    throw Exception("Dio error fetching bookings: $msg");
+  } catch (e) {
+    throw Exception("Unexpected error: $e");
+  }
+}
 }
