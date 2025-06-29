@@ -1,8 +1,7 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:online_garage_management_system/services/auth_services.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   @override
@@ -17,12 +16,32 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   bool _obscureNew = true;
   bool _obscureConfirm = true;
 
+  Future<void> _updatePassword(BuildContext context) async {
+    final current = _currentPasswordController.text.trim();
+    final newPass = _newPasswordController.text.trim();
+    final confirm = _confirmPasswordController.text.trim();
+
+    if (newPass != confirm) {
+      _showErrorDialog('Passwords do not match');
+      return;
+    }
+
+    final res = await AuthServices().changePassword(
+  currentPassword: current,
+  newPassword: newPass,
+  confirmPassword: confirm, 
+);
+
+
+  if ((res['success'] == true) || res['status'] == 'success') {
+  _showSuccessDialog();
+} else {
+  _showErrorDialog(res['message'] ?? 'Password change failed');
+}
+  }
   @override
   Widget build(BuildContext context) {
-    final gradientColors = [
-      const Color(0xFF1976D2),
-      const Color(0xFF2196F3),
-    ];
+    final gradientColors = [const Color(0xFF1976D2), const Color(0xFF2196F3)];
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -54,7 +73,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               title: 'current password',
               controller: _currentPasswordController,
               obscureText: _obscureCurrent,
-            
+
               gradient: gradientColors,
             ),
             SizedBox(height: 24.h),
@@ -62,7 +81,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               title: 'new password',
               controller: _newPasswordController,
               obscureText: _obscureNew,
-          
+
               gradient: gradientColors,
             ),
             SizedBox(height: 16.h),
@@ -70,12 +89,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               title: 'confirm password',
               controller: _confirmPasswordController,
               obscureText: _obscureConfirm,
-            
+
               gradient: gradientColors,
             ),
             SizedBox(height: 8.h),
             _buildPasswordRequirements(),
-             SizedBox(height: 30.h),
+            SizedBox(height: 30.h),
             _buildUpdateButton(gradientColors),
             SizedBox(height: 32.h),
           ],
@@ -88,7 +107,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     required String title,
     required TextEditingController controller,
     required bool obscureText,
-   // required VoidCallback onToggle,
+    // required VoidCallback onToggle,
     required List<Color> gradient,
   }) {
     return Column(
@@ -120,12 +139,28 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               letterSpacing: 0.5,
             ),
             decoration: InputDecoration(
+              suffixIcon: IconButton(
+                icon: Icon(
+                  obscureText ? Iconsax.eye_slash : Iconsax.eye,
+                  color: Colors.grey,
+                ),
+                onPressed: () {
+                  setState(() {
+                    if (controller == _currentPasswordController) {
+                      _obscureCurrent = !_obscureCurrent;
+                    } else if (controller == _newPasswordController) {
+                      _obscureNew = !_obscureNew;
+                    } else if (controller == _confirmPasswordController) {
+                      _obscureConfirm = !_obscureConfirm;
+                    }
+                  });
+                },
+              ),
               contentPadding: EdgeInsets.symmetric(
                 horizontal: 16.w,
                 vertical: 16.h,
               ),
               border: InputBorder.none,
-          
             ),
           ),
         ),
@@ -139,17 +174,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'password requirements:',
-            style: TextStyle(
-              fontSize: 11.sp,
-              color: Colors.grey.shade500,
-            ),
-          ),
-          SizedBox(height: 4.h),
-          _buildRequirementItem('• 8-20 characters'),
-          _buildRequirementItem('• 1 uppercase letter'),
-          _buildRequirementItem('• 1 special character'),
+          
+         
         ],
       ),
     );
@@ -160,10 +186,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       padding: EdgeInsets.only(top: 2.h),
       child: Text(
         text,
-        style: TextStyle(
-          fontSize: 11.sp,
-          color: Colors.grey.shade500,
-        ),
+        style: TextStyle(fontSize: 11.sp, color: Colors.grey.shade500),
       ),
     );
   }
@@ -182,14 +205,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           backgroundColor: Colors.transparent,
           shadowColor: Colors.transparent,
         ).copyWith(
-          overlayColor: MaterialStateProperty.resolveWith<Color?>(
-            (Set<MaterialState> states) {
-              if (states.contains(MaterialState.pressed)) {
-                return gradient[1].withOpacity(0.2);
-              }
-              return null;
-            },
-          ),
+          overlayColor: MaterialStateProperty.resolveWith<Color?>((
+            Set<MaterialState> states,
+          ) {
+            if (states.contains(MaterialState.pressed)) {
+              return gradient[1].withOpacity(0.2);
+            }
+            return null;
+          }),
         ),
         child: Ink(
           decoration: BoxDecoration(
@@ -201,7 +224,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             borderRadius: BorderRadius.circular(12.r),
           ),
           child: Container(
-            constraints: BoxConstraints(maxWidth: double.infinity, minHeight: 50.h),
+            constraints: BoxConstraints(
+              maxWidth: double.infinity,
+              minHeight: 50.h,
+            ),
             alignment: Alignment.center,
             child: Text(
               'update password',
@@ -218,145 +244,133 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     );
   }
 
-  Future<void> _updatePassword(BuildContext context) async {
-    if (_newPasswordController.text != _confirmPasswordController.text) {
-      _showErrorDialog('passwords do not match');
-      return;
-    }
-
-    _showSuccessDialog();
-  }
 
   void _showSuccessDialog() {
-    final gradientColors = [
-      const Color(0xFF1976D2),
-      const Color(0xFF2196F3),
-    ];
+    final gradientColors = [const Color(0xFF1976D2), const Color(0xFF2196F3)];
 
     showDialog(
       context: context,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16.r),
-        ),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16.r),
-            gradient: LinearGradient(
-              colors: gradientColors,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+      builder:
+          (context) => Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16.r),
             ),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(24.w),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Iconsax.tick_circle, size: 48.sp, color: Colors.white),
-                SizedBox(height: 16.h),
-                Text(
-                  'password updated',
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                  ),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16.r),
+                gradient: LinearGradient(
+                  colors: gradientColors,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
-                SizedBox(height: 8.h),
-                Text(
-                  'your password has been updated successfully',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    color: Colors.white.withOpacity(0.9),
-                  ),
-                ),
-                SizedBox(height: 24.h),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(vertical: 14.h),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                    ),
-                    child: Text(
-                      'ok',
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(24.w),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Iconsax.tick_circle, size: 48.sp, color: Colors.white),
+                    SizedBox(height: 16.h),
+                    Text(
+                      'password updated',
                       style: TextStyle(
-                        fontSize: 14.sp,
-                        color: gradientColors[0],
+                        fontSize: 16.sp,
                         fontWeight: FontWeight.w500,
+                        color: Colors.white,
                       ),
                     ),
-                  ),
+                    SizedBox(height: 8.h),
+                    Text(
+                      'your password has been updated successfully',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        color: Colors.white.withOpacity(0.9),
+                      ),
+                    ),
+                    SizedBox(height: 24.h),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(vertical: 14.h),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.r),
+                          ),
+                        ),
+                        child: Text(
+                          'ok',
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            color: gradientColors[0],
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
     );
   }
 
   void _showErrorDialog(String message) {
     showDialog(
       context: context,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16.r),
-        ),
-        child: Padding(
-          padding: EdgeInsets.all(24.w),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Iconsax.warning_2, size: 48.sp, color: Colors.orange),
-              SizedBox(height: 16.h),
-              Text(
-                'error',
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              SizedBox(height: 8.h),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  color: Colors.grey.shade600,
-                ),
-              ),
-              SizedBox(height: 24.h),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFF1976D2),
-                    padding: EdgeInsets.symmetric(vertical: 14.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                  ),
-                  child: Text(
-                    'try again',
+      builder:
+          (context) => Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16.r),
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(24.w),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Iconsax.warning_2, size: 48.sp, color: Colors.orange),
+                  SizedBox(height: 16.h),
+                  Text(
+                    'error',
                     style: TextStyle(
-                      fontSize: 14.sp,
-                      color: Colors.white,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                ),
+                  SizedBox(height: 8.h),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                  SizedBox(height: 24.h),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Color(0xFF1976D2),
+                        padding: EdgeInsets.symmetric(vertical: 14.h),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                      ),
+                      child: Text(
+                        'try again',
+                        style: TextStyle(fontSize: 14.sp, color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
   }
 }

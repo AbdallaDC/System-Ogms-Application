@@ -1,11 +1,12 @@
-
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthServices {
-static const String _baseUrl = 'https://online-garage-backend.onrender.com/api/v1/auth/';
+  static const String _baseUrl =
+      'https://online-garage-backend.onrender.com/api/v1/auth/';
 
   //static const String _baseUrl = 'http://localhost:8800/api/v1/auth/';
   Dio get dio => _dio;
@@ -18,27 +19,29 @@ static const String _baseUrl = 'https://online-garage-backend.onrender.com/api/v
         connectTimeout: const Duration(seconds: 30),
         receiveTimeout: const Duration(seconds: 60),
         headers: {'Content-Type': 'application/json'},
-      )
+      ),
     );
 
     // Add interceptor for automatic token injection
-    _dio.interceptors.add(InterceptorsWrapper(
-      onRequest: (options, handler) async {
-        final token = await getToken();
-        if (token != null) {
-          options.headers['Authorization'] = 'Bearer $token';
-        }
-        return handler.next(options);
-      },
-      onError: (DioException e, handler) async {
-        // Handle 401 unauthorized errors
-        if (e.response?.statusCode == 401) {
-          // You could add token refresh logic here if needed
-          debugPrint('Unauthorized access - token may be invalid');
-        }
-        return handler.next(e);
-      },
-    ));
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          final token = await getToken();
+          if (token != null) {
+            options.headers['Authorization'] = 'Token $token';
+          }
+          return handler.next(options);
+        },
+        onError: (DioException e, handler) async {
+          // Handle 401 unauthorized errors
+          if (e.response?.statusCode == 401) {
+            // You could add token refresh logic here if needed
+            debugPrint('Unauthorized access - token may be invalid');
+          }
+          return handler.next(e);
+        },
+      ),
+    );
   }
 
   Future<Map<String, dynamic>> registerUser({
@@ -46,8 +49,9 @@ static const String _baseUrl = 'https://online-garage-backend.onrender.com/api/v
     required String email,
     required String phone,
     required String address,
+    required String license,
     required String password,
-
+    
   }) async {
     try {
       final response = await _dio.post(
@@ -58,8 +62,8 @@ static const String _baseUrl = 'https://online-garage-backend.onrender.com/api/v
           'role': 'customer',
           'phone': phone,
           'address': address,
+          'license_palate': license,
           'password': password,
-          
         },
       );
 
@@ -110,6 +114,15 @@ static const String _baseUrl = 'https://online-garage-backend.onrender.com/api/v
 
         await _saveAuthData(token, user);
 
+        final assignId = data['assign_id'];
+        if (assignId != null) {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString('assign_id', assignId);
+          debugPrint('Assign ID saved: $assignId');
+          debugPrint('Login response data: $data');
+
+        }
+
         debugPrint('Login successful');
         return {
           'success': true,
@@ -140,6 +153,50 @@ static const String _baseUrl = 'https://online-garage-backend.onrender.com/api/v
     }
   }
 
+  
+Future<String?> _fetchAssignId(String userId, String bookingId) async {
+  try {
+    final res = await _dio.post(
+      '/assigns/check',
+      data: {
+        'user_id': userId,
+        'booking_id': bookingId,
+      },
+    );
+
+    if (res.statusCode == 200 && res.data['assign'] != null) {
+      return res.data['assign']['_id'];
+    }
+
+    return null;
+  } catch (e) {
+    debugPrint('❌ Failed to fetch assign_id: $e');
+    return null;
+  }
+}
+
+Future<String?> checkAssignId(String userId, String bookingId) async {
+  try {
+    final response = await _dio.post(
+      '/assigns/check',
+      data: {
+        'user_id': userId,
+        'booking_id': bookingId,
+      },
+    );
+
+    if (response.statusCode == 200 && response.data['assign'] != null) {
+      final assignId = response.data['assign']['_id'];
+      debugPrint('✅ Found assignId: $assignId');
+      return assignId;
+    }
+    return null;
+  } catch (e) {
+    debugPrint('❌ Failed to fetch assign ID: $e');
+    return null;
+  }
+}
+
   Future<void> logout() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -155,14 +212,15 @@ static const String _baseUrl = 'https://online-garage-backend.onrender.com/api/v
   Future<bool> isLoggedIn() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      return prefs.containsKey('auth_token') && 
-             prefs.getString('auth_token')!.isNotEmpty;
+      return prefs.containsKey('auth_token') &&
+          prefs.getString('auth_token')!.isNotEmpty;
     } catch (e) {
       debugPrint('Error checking login status: $e');
       return false;
     }
   }
-   Future<Map<String, dynamic>> refreshToken() async {
+
+  Future<Map<String, dynamic>> refreshToken() async {
     try {
       final userData = await getUserData();
       if (userData == null || userData['email'] == null) {
@@ -182,10 +240,7 @@ static const String _baseUrl = 'https://online-garage-backend.onrender.com/api/v
       if (response.statusCode == 200) {
         final newToken = response.data['token'];
         await _saveAuthData(newToken, userData);
-        return {
-          'success': true,
-          'token': newToken,
-        };
+        return {'success': true, 'token': newToken};
       }
       throw Exception('Failed to refresh token');
     } catch (e) {
@@ -250,6 +305,94 @@ static const String _baseUrl = 'https://online-garage-backend.onrender.com/api/v
     }
     return e.message ?? defaultMessage;
   }
+  //change password method 
+Future<Map<String, dynamic>> changePassword({
+  required String currentPassword,
+  required String newPassword,
+  required String confirmPassword,
+}) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+
+    if (token == null) {
+      return {
+        'success': false,
+        'message': 'Token not found. Please log in again.',
+      };
+    }
+
+    final response = await _dio.post(
+      '/change-password',
+      data: {
+        'currentPassword': currentPassword,
+        'newPassword': newPassword,
+        'confirmPassword': confirmPassword,
+      },
+      options: Options(headers: {
+        'Authorization': 'Token $token', 
+      }),
+    );
+
+    return response.data;
+  } on DioException catch (e) {
+    return {
+      'success': false,
+      'message': e.response?.data['message'] ?? 'Something went wrong',
+    };
+  }
+}
+
+Future<Map<String, dynamic>> updateUserProfile({
+  required String userId,
+  required String name,
+  required String email,
+  required String phone,
+  required String address,
+  required String license,
+  String? password,
+}) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+
+    if (token == null) {
+      return {
+        'success': false,
+        'message': 'Token not found. Please log in again.',
+      };
+    }
+
+    final Map<String, dynamic> data = {
+      'name': name,
+      'email': email,
+      'role': 'customer',
+      'phone': phone,
+      'address': address,
+      'license': license,
+    };
+
+    if (password != null && password.isNotEmpty) {
+      data['password'] = password;
+    }
+
+    final response = await _dio.put(
+      'https://online-garage-backend.onrender.com/api/v1/users/$userId',
+      data: data,
+      options: Options(headers: {
+        'Authorization': 'Token $token',
+      }),
+    );
+
+    return response.data;
+  } on DioException catch (e) {
+    return {
+      'success': false,
+      'message': e.response?.data['message'] ?? 'Update failed',
+    };
+  }
+}
+
 
   // Clear all auth data (for testing/debugging)
   Future<void> clearAllAuthData() async {

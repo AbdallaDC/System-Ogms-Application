@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:iconsax/iconsax.dart';
+import 'package:online_garage_management_system/client/notification_helper.dart';
 import 'package:online_garage_management_system/services/payment_services.dart';
 
 
@@ -52,6 +53,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
         phone: phone,
         method: _selectedMethod,
       );
+      await NotificationHelper.showNotification(
+    id: 3,
+    title: 'Payment Successful',
+    body: 'Thank you! Your payment has been processed successfully.',
+  );
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -78,7 +84,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Complete Payment'),
+        title: const Text('Complete Payment', style: TextStyle(fontWeight: FontWeight.w300, fontSize: 14, letterSpacing: 1),),
         centerTitle: true,
         backgroundColor: Colors.white,
         elevation: 0,
@@ -107,30 +113,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
     );
   }
 
-  // Widget _buildSummaryCard() {
-  //   return Container(
-  //     padding: EdgeInsets.all(16.w),
-  //     decoration: BoxDecoration(
-  //       color: Colors.grey.shade50,
-  //       borderRadius: BorderRadius.circular(12),
-  //       border: Border.all(color: Colors.grey.shade200),
-  //     ),
-  //     child: Column(
-  //       children: [
-  //         _buildRow("Item Price", widget.itemPrice),
-  //         SizedBox(height: 8.h),
-  //         _buildRow("Service Fee", widget.labourFee),
-  //         Divider(height: 24.h, color: Colors.grey.shade300),
-  //         _buildRow(
-  //           "Total",
-  //           totalAmount,
-  //           isBold: true,
-  //           color: Colors.blue.shade700,
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
 
   Widget _buildRow(
     String label,
@@ -154,110 +136,275 @@ class _PaymentScreenState extends State<PaymentScreen> {
     );
   }
 
-  Widget _buildPhoneInput() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
+Widget _buildPhoneInput() {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      // Label with subtle animation
+      AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        child: Text(
           'Mobile Number',
           style: TextStyle(
             fontWeight: FontWeight.w500,
             fontSize: 14.sp,
-            color: Colors.grey.shade700,
+           color: Colors.grey.shade700,// Using your brand color
+            letterSpacing: 0.5,
           ),
         ),
-        SizedBox(height: 8.h),
-        TextFormField(
+      ),
+      SizedBox(height: 8.h),
+      // Text field with modern styling
+      Focus(
+        onFocusChange: (hasFocus) {
+          // This triggers rebuild for focus animation
+          setState(() {});
+        },
+        child: TextFormField(
           controller: _phoneController,
           keyboardType: TextInputType.phone,
+          style: TextStyle(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.w500,
+            color: Colors.black87,
+          ),
           decoration: InputDecoration(
             hintText: '25261xxxxxxx',
-            prefixIcon: Icon(Iconsax.mobile, size: 20.w),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Colors.grey.shade300),
+            hintStyle: TextStyle(
+              color: Colors.grey.shade400,
+              fontSize: 14.sp,
             ),
+            prefixIcon: Container(
+              padding: EdgeInsets.all(14.w),
+              child: Icon(
+                Iconsax.mobile,
+                size: 20.w,
+                color: Colors.grey.shade700,
+              ),
+            ),
+            filled: true,
+            fillColor: Colors.grey.shade50,
+            contentPadding: EdgeInsets.symmetric(
+              vertical: 16.h,
+              horizontal: 16.w,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: BorderSide(
+                color: Colors.grey.shade200,
+                width: 1.5,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: BorderSide(
+                color: const Color(0xFF1976D2), // Brand color
+                width: 1.5,
+              ),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: BorderSide(
+                color: Colors.red.shade400,
+                width: 1.5,
+              ),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: BorderSide(
+                color: Colors.red.shade400,
+                width: 1.5,
+              ),
+            ),
+            floatingLabelBehavior: FloatingLabelBehavior.never,
           ),
           validator: (value) {
             if (value == null || value.isEmpty) {
               return 'Please enter your mobile number';
             }
-            // Accepts 25261 + 7 digits = 12 digits total
             if (!RegExp(r'^25261\d{7}$').hasMatch(value)) {
-              return 'Invalid number. Must be like 25261xxxxxxx';
+              return 'Invalid format. Must be 25261 followed by 7 digits';
             }
             return null;
           },
         ),
-      ],
-    );
-  }
-
-  Widget _buildPaymentMethodDropdown() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Payment Method',
-          style: TextStyle(
-            fontWeight: FontWeight.w500,
-            fontSize: 14.sp,
-            color: Colors.grey.shade700,
+      ),
+      // Country code indicator with animation
+      AnimatedOpacity(
+        opacity: _phoneController.text.isEmpty ? 0.6 : 1.0,
+        duration: const Duration(milliseconds: 300),
+        child: Padding(
+          padding: EdgeInsets.only(top: 4.h),
+          child: Text(
+            'Somalia (+252)',
+            style: TextStyle(
+              fontSize: 12.sp,
+              color: Colors.grey.shade600,
+            ),
           ),
         ),
-        SizedBox(height: 8.h),
-        DropdownButtonFormField<String>(
+      ),
+    ],
+  );
+}
+
+Widget _buildPaymentMethodDropdown() {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        'Payment Method',
+        style: TextStyle(
+          fontWeight: FontWeight.w500,
+          fontSize: 14.sp,
+          color: Colors.grey.shade700,
+        ),
+      ),
+      SizedBox(height: 8.h),
+      Container(
+        decoration: BoxDecoration(
+          color: Colors.grey.shade50,
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(
+            color: Colors.grey.shade200,
+            width: 1.5,
+          ),
+        ),
+        child: DropdownButtonFormField<String>(
           value: _selectedMethod,
-          items: const [
-            DropdownMenuItem(value: 'evc', child: Text('EVC Plus')),
-            DropdownMenuItem(value: 'zaad', child: Text('Zaad Service')),
-            DropdownMenuItem(value: 'sahal', child: Text('Sahal Transfer')),
-          ],
-          decoration: InputDecoration(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Colors.grey.shade300),
+          isExpanded: true,
+          icon: Icon(
+            Iconsax.arrow_down_1,
+            size: 18.w,
+            color: Colors.grey.shade600,
+          ),
+          dropdownColor: Colors.white,
+          items: [
+            DropdownMenuItem(
+              value: 'evc',
+              child: Text(
+                'EVC Plus',
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: Colors.black87,
+                ),
+              ),
             ),
+            DropdownMenuItem(
+              value: 'zaad',
+              child: Text(
+                'Zaad Service',
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: Colors.black87,
+                ),
+              ),
+            ),
+            DropdownMenuItem(
+              value: 'sahal',
+              child: Text(
+                'Sahal Transfer',
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: Colors.black87,
+                ),
+              ),
+            ),
+          ],
+          style: TextStyle(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w500,
+            color: Colors.black87,
+          ),
+          decoration: InputDecoration(
             contentPadding: EdgeInsets.symmetric(
               horizontal: 16.w,
               vertical: 16.h,
             ),
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
           ),
-          onChanged: (value) => setState(() => _selectedMethod = value!),
+          onChanged: (value) {
+            setState(() => _selectedMethod = value!);
+          },
         ),
-      ],
-    );
-  }
-
-  Widget _buildSubmitButton() {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue.shade700,
-          foregroundColor: Colors.white,
-          padding: EdgeInsets.symmetric(vertical: 16.h),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-        onPressed: _isLoading ? null : _submitPayment,
-        child:
-            _isLoading
-                ? SizedBox(
-                  width: 24.w,
-                  height: 24.w,
-                  child: const CircularProgressIndicator(
-                    strokeWidth: 3,
-                    color: Colors.white,
-                  ),
-                )
-                : Text(
-                  'Confirm Payment',
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
       ),
-    );
-  }
+    ],
+  );
 }
+Widget _buildSubmitButton() {
+  return Container(
+    width: double.infinity,
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        colors: [Color(0xFF1976D2), Color(0xFF2196F3)],
+      ),
+      borderRadius: BorderRadius.circular(12.r),
+     
+    ),
+    child: MaterialButton(
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      height: 56.h,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      onPressed: _isLoading ? null : _submitPayment,
+      child: _isLoading
+          ? SizedBox(
+              width: 24.w,
+              height: 24.w,
+              child: const CircularProgressIndicator(
+                strokeWidth: 3,
+                color: Colors.white,
+              ),
+            )
+          : Text(
+              'Confirm Payment',
+              style: TextStyle(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w400,
+                color: Colors.white,
+                letterSpacing: 0.5,
+              ),
+            ),
+    ),
+  );
+}
+}
+//   Widget _buildSubmitButton() {
+//     return SizedBox(
+//       width: double.infinity,
+//       child: ElevatedButton(
+//         style: ElevatedButton.styleFrom(
+//           backgroundColor: Colors.blue.shade700,
+//           foregroundColor: Colors.white,
+//           padding: EdgeInsets.symmetric(vertical: 16.h),
+//           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+//         ),
+//         onPressed: _isLoading ? null : _submitPayment,
+//         child:
+//             _isLoading
+//                 ? SizedBox(
+//                   width: 24.w,
+//                   height: 24.w,
+//                   child: const CircularProgressIndicator(
+//                     strokeWidth: 3,
+//                     color: Colors.white,
+//                   ),
+//                 )
+//                 : Text(
+//                   'Confirm Payment',
+//                   style: TextStyle(
+//                     fontSize: 16.sp,
+//                     fontWeight: FontWeight.w600,
+//                   ),
+//                 ),
+//       ),
+//     );
+//   }
+// }

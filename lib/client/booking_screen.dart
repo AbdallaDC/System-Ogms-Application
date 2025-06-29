@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -21,6 +20,7 @@ extension StringCasingExtension on String {
 }
 
 class ClientBookingScreen extends StatefulWidget {
+  
   const ClientBookingScreen({super.key});
 
   @override
@@ -38,13 +38,15 @@ class _ClientBookingScreenState extends State<ClientBookingScreen> {
   @override
   void initState() {
     super.initState();
+  
     _fetchBookings();
   }
-@override
-void dispose() {
-  _searchController.dispose();
-  super.dispose();
-}
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   Future<void> _fetchBookings() async {
     setState(() => _isLoading = true);
@@ -100,6 +102,7 @@ void dispose() {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         centerTitle: true,
         title: Text(
           'My Bookings',
@@ -111,16 +114,7 @@ void dispose() {
         ),
         backgroundColor: Colors.white,
         elevation: 0,
-        actions: [
-          IconButton(
-            icon: Icon(
-              Iconsax.search_normal,
-              size: 22.sp,
-              color: Colors.grey.shade600,
-            ),
-            onPressed: () {},
-          ),
-        ],
+       
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.sp),
@@ -147,60 +141,57 @@ void dispose() {
               ),
             ),
             SizedBox(height: 16.h),
-          
+
             TextField(
-  controller: _searchController,
-  decoration: InputDecoration(
-    hintText: "Search by date or service...",
-    hintStyle: TextStyle(
-      color: Colors.grey.shade400,
-      fontSize: 14.sp,
-    ),
-    prefixIcon: Icon(
-      Iconsax.search_normal,
-      size: 20.sp,
-      color: Colors.grey.shade500,
-    ),
-    filled: true,
-    fillColor: Colors.grey.shade100.withOpacity(0.8),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12.r),
-      borderSide: BorderSide.none,
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12.r),
-      borderSide: BorderSide.none,
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12.r),
-      borderSide: BorderSide(
-        color: Colors.blue.shade300,
-        width: 1.5.w,
-      ),
-    ),
-    contentPadding: EdgeInsets.symmetric(
-      horizontal: 16.w,
-      vertical: 14.h,
-    ),
-    isDense: true,
-  ),
-  style: TextStyle(
-    fontSize: 14.sp,
-    color: Colors.grey.shade800,
-  ),
-  onChanged: (value) {
-    // Debounce the search to make it smoother
-    Future.delayed(const Duration(milliseconds: 300), () {
-      if (_searchController.text == value) {
-        setState(() {
-          _searchTerm = value;
-        });
-      }
-    });
-  },
-  cursorColor: Colors.blue.shade400,
-  cursorWidth: 1.5.w,
-),
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: "Search by date or service...",
+                hintStyle: TextStyle(
+                  color: Colors.grey.shade400,
+                  fontSize: 14.sp,
+                ),
+                prefixIcon: Icon(
+                  Iconsax.search_normal,
+                  size: 20.sp,
+                  color: Colors.grey.shade500,
+                ),
+                filled: true,
+                fillColor: Colors.grey.shade100.withOpacity(0.8),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12.r),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12.r),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12.r),
+                  borderSide: BorderSide(
+                    color: Colors.blue.shade300,
+                    width: 1.5.w,
+                  ),
+                ),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 16.w,
+                  vertical: 14.h,
+                ),
+                isDense: true,
+              ),
+              style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade800),
+              onChanged: (value) {
+                // Debounce the search to make it smoother
+                Future.delayed(const Duration(milliseconds: 300), () {
+                  if (_searchController.text == value) {
+                    setState(() {
+                      _searchTerm = value;
+                    });
+                  }
+                });
+              },
+              cursorColor: Colors.blue.shade400,
+              cursorWidth: 1.5.w,
+            ),
             SizedBox(height: 12.h),
 
             Expanded(
@@ -240,12 +231,12 @@ void dispose() {
 
   Widget _buildBookingCard(BookingModel booking) {
     final statusColor = _getStatusColor(booking.status ?? '');
+    final isPending = booking.status?.toLowerCase() == 'pending';
 
     return GestureDetector(
       onTap: () async {
         final userData = await AuthServices().getUserData();
         final userId = userData?['_id'];
-
         if (userId != null) {
           Navigator.push(
             context,
@@ -262,127 +253,182 @@ void dispose() {
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("User not logged in"),
+            const SnackBar(
+              content: Text("Please login to continue"),
               backgroundColor: Colors.red,
             ),
           );
         }
       },
-
       child: Container(
-        padding: EdgeInsets.all(16.sp),
+        margin: EdgeInsets.only(bottom: 16.h),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12.r),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(color: Colors.grey.shade200, width: 1),
         ),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 40.w,
-                  height: 40.h,
-                  decoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  child: Center(
+            // Header with date
+            Padding(
+              padding: EdgeInsets.all(16.w),
+              child: Row(
+                children: [
+                  Container(
+                    width: 36.w,
+                    height: 36.w,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                      border: Border.all(color: Colors.grey.shade200, width: 1),
+                    ),
                     child: Icon(
-                      Iconsax.calendar,
-                      size: 20.sp,
-                      color: Colors.blue,
+                      Iconsax.calendar_1,
+                      size: 18.w,
+                      color: const Color(0xFF1976D2),
                     ),
                   ),
-                ),
-                SizedBox(width: 12.w),
-                Expanded(
-                  child: Text(
-                    booking.bookingDate ?? '',
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.grey.shade800,
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          booking.bookingDate ?? '',
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                  decoration: BoxDecoration(
-                    color: statusColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(4.r),
-                  ),
-                  child: Text(
-                    booking.status?.capitalize() ?? '',
-                    style: TextStyle(
-                      fontSize: 10.sp,
-                      color: statusColor,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 12.h),
-            Divider(color: Colors.grey.shade200),
-            SizedBox(height: 12.h),
-            Row(
-              children: [
-                Icon(Iconsax.setting, size: 14.sp, color: Colors.grey.shade500),
-                SizedBox(width: 4.w),
-                Expanded(
-                  child: Text(
-                    'Service: ${booking.serviceName ?? "N/A"}',
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: Colors.grey.shade600,
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
 
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () async {
-                  final exists = await FeedbackService().feedbackExists(
-                    booking.id ?? '',
-                  );
-                  if (exists) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Feedback already submitted.'),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Iconsax.setting_2,
+                        size: 16.w,
+                        color: Colors.grey.shade600,
                       ),
-                    );
-                    return;
-                  }
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder:
-                          (context) =>
-                              FeedbackScreen(bookingId: booking.id ?? ''),
-                    ),
-                  );
-                },
-                child: Text(
-                  "Give Feedback",
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: Colors.blue,
-                    fontWeight: FontWeight.w300,
+                      SizedBox(width: 8.w),
+                      Text(
+                        'Service: ',
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          booking.serviceName ?? 'N/A',
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.black87,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
+                  SizedBox(height: 4.h),
+               
+                ],
+              ),
+            ),
+            // Action Buttons
+            Padding(
+              padding: EdgeInsets.all(16.w),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () async {
+                        final exists = await FeedbackService().feedbackExists(
+                          booking.id ?? '',
+                        );
+                        if (exists) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Feedback already submitted'),
+                            ),
+                          );
+                          return;
+                        }
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder:
+                                (context) =>
+                                    FeedbackScreen(bookingId: booking.id ?? ''),
+                          ),
+                        );
+                      },
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
+                        side: BorderSide(
+                          color:
+                              isPending
+                                  ? Colors.grey.shade300
+                                  : const Color(0xFF1976D2),
+                          width: 0.5,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8.r),
+                        ),
+                      ),
+                      child: Text(
+                        'Give Feedback',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          letterSpacing: 0.5,
+                          color:
+                              isPending ? Colors.grey : const Color(0xFF1976D2),
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10.w,
+                        vertical: 12.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: statusColor.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8.r),
+                        border: Border.all(
+                          color: statusColor.withOpacity(0.3),
+                          width: 0.5,
+                        ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          booking.status?.capitalize() ?? '',
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: statusColor,
+                            fontWeight: FontWeight.w400,
+                            letterSpacing: 1
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

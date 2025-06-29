@@ -1,11 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:iconsax/iconsax.dart';
 import 'package:online_garage_management_system/client/inventory_details.dart';
 import 'package:online_garage_management_system/services/inventory_services.dart';
-
 
 class ClientInventoryScreen extends StatefulWidget {
   const ClientInventoryScreen({super.key});
@@ -65,119 +63,310 @@ class _ClientInventoryScreenState extends State<ClientInventoryScreen> {
       ),
     );
   }
+// Widget _buildInventoryCard(Map<String, dynamic> item) {
+//   return GestureDetector(
+//     onTap: () {
+//       Navigator.push(
+//         context,
+//         MaterialPageRoute(builder: (_) => InventoryDetailScreen(item: item)),
+//       );
+//     },
+//     child: Container(
+//       margin: EdgeInsets.only(bottom: 16.h),
+//       decoration: BoxDecoration(
+//         color: Colors.white,
+//         borderRadius: BorderRadius.circular(16.r),
+//         border: Border.all(color: Colors.grey.shade200),
+//       ),
+//       child: Column(
+//         crossAxisAlignment: CrossAxisAlignment.start,
+//         children: [
+//           Padding(
+//             padding: EdgeInsets.all(16.w),
+//             child: Row(
+//               children: [
+//                 Container(
+//                   width: 48.w,
+//                   height: 48.h,
+//                   decoration: BoxDecoration(
+//                     color: const Color(0xFF1976D2).withOpacity(0.1),
+//                     borderRadius: BorderRadius.circular(12.r),
+//                   ),
+//                   child: Icon(
+//                     Iconsax.box,
+//                     color: const Color(0xFF1976D2),
+//                     size: 24.w,
+//                   ),
+//                 ),
+//                 SizedBox(width: 12.w),
+//                 Expanded(
+//                   child: Column(
+//                     crossAxisAlignment: CrossAxisAlignment.start,
+//                     children: [
+//                       Text(
+//                         item['name'],
+//                         style: TextStyle(
+//                           fontSize: 16.sp,
+//                           fontWeight: FontWeight.w600,
+//                           color: Colors.black87,
+//                         ),
+//                       ),
+//                       SizedBox(height: 4.h),
+//                       Text(
+//                         '\$${item['price'].toStringAsFixed(2)}',
+//                         style: TextStyle(
+//                           fontSize: 14.sp,
+//                           color: const Color(0xFF1976D2),
+//                           fontWeight: FontWeight.w600,
+//                         ),
+//                       ),
+//                     ],
+//                   ),
+//                 ),
+//               ],
+//             ),
+//           ),
+//           Divider(height: 1.h, color: Colors.grey.shade100),
+//           Padding(
+//             padding: EdgeInsets.all(16.w),
+//             child: Column(
+//               crossAxisAlignment: CrossAxisAlignment.start,
+//               children: [
+//                 Row(
+//                   children: [
+//                     Icon(
+//                       Iconsax.document_text,
+//                       size: 16.w,
+//                       color: Colors.grey.shade600,
+//                     ),
+//                     SizedBox(width: 8.w),
+//                     Text(
+//                       'Description',
+//                       style: TextStyle(
+//                         fontSize: 13.sp,
+//                         color: Colors.grey.shade600,
+//                       ),
+//                     ),
+//                   ],
+//                 ),
+//                 SizedBox(height: 8.h),
+//                 Text(
+//                   item['description'],
+//                   style: TextStyle(
+//                     fontSize: 14.sp,
+//                     color: Colors.grey.shade800,
+//                     height: 1.4,
+//                   ),
+//                 ),
+//                 SizedBox(height: 16.h),
+//                 Row(
+//                   children: [
+                    
+//                     _buildInventoryDetailItem(
+//                       icon: Iconsax.tag,
+//                       label: 'Type',
+//                       value: item['type'],
+//                     ),
+//                     SizedBox(width: 16.w),
+                  
+//                   ],
+//                 ),
+//               ],
+//             ),
+//           ),
+//         ],
+//       ),
+//     ),
+//   );
+// }
 
-  Widget _buildInventoryCard(Map<String, dynamic> item) {
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => InventoryDetailScreen(item: item)),
-        );
-      },
-      child: Container(
-        padding: EdgeInsets.all(16.w),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: Colors.grey.shade200),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.03),
-              blurRadius: 4,
-              offset: Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+// Widget _buildInventoryDetailItem({
+//   required IconData icon,
+//   required String label,
+//   required String value,
+// }) {
+//   return Expanded(
+//     child: Row(
+//       children: [
+//         Icon(icon, size: 16.w, color: Colors.grey.shade600),
+//         SizedBox(width: 8.w),
+//         Column(
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             Text(
+//               label,
+//               style: TextStyle(
+//                 fontSize: 12.sp,
+//                 color: Colors.grey.shade600,
+//               ),
+//             ),
+//             SizedBox(height: 2.h),
+//             Text(
+//               value,
+//               style: TextStyle(
+//                 fontSize: 14.sp,
+//                 fontWeight: FontWeight.w500,
+//                 color: Colors.black87,
+//               ),
+//             ),
+//           ],
+//         ),
+//       ],
+//     ),
+//   );
+// }
+// }
+
+
+Widget _buildInventoryCard(Map<String, dynamic> item) {
+  return GestureDetector(
+    onTap: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => InventoryDetailScreen(item: item)),
+      );
+    },
+    child: Container(
+      margin: EdgeInsets.only(bottom: 16.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.all(16.w),
+            child: Row(
               children: [
                 Container(
-                  width: 40.w,
-                  height: 40.h,
+                  width: 48.w,
+                  height: 48.h,
                   decoration: BoxDecoration(
                     color: const Color(0xFF1976D2).withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8.r),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
-                  child: Icon(
-                    Iconsax.box,
-                    color: const Color(0xFF1976D2),
-                    size: 20.sp,
+                  child: Center(
+                    child: Icon(
+                      Iconsax.box,
+                      size: 24.w,
+                      color: const Color(0xFF1976D2),
+                    ),
                   ),
                 ),
                 SizedBox(width: 12.w),
                 Expanded(
-                  child: Text(
-                    item['name'],
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-                Text(
-                  "\$${item['price'].toStringAsFixed(2)}",
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item['name'],
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black87,
+                          letterSpacing: 0.1
+                        ),
+                      ),
+                      SizedBox(height: 4.h),
+                      Text(
+                        '\$${item['price'].toStringAsFixed(2)}',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: const Color(0xFF1976D2),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 12.h),
-            Row(
+          ),
+          Divider(height: 1.h, color: Colors.grey.shade100),
+          Padding(
+            padding: EdgeInsets.all(16.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Iconsax.textalign_justifycenter,
-                  size: 14.sp,
-                  color: Colors.grey.shade500,
-                ),
-                SizedBox(width: 6.w),
-                Expanded(
-                  child: Text(
-                    item['description'],
-                    style: TextStyle(
-                      fontSize: 12.sp,
+                // Description Section
+                Row(
+                  children: [
+                    Icon(
+                      Iconsax.document_text,
+                      size: 16.w,
                       color: Colors.grey.shade600,
                     ),
+                    SizedBox(width: 8.w),
+                    Text(
+                      'Description',
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  item['description'],
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: Colors.grey.shade800,
+                    height: 1.4,
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                
+                // Type Section with Full Width
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade50,
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Iconsax.tag,
+                        size: 18.w,
+                        color: const Color(0xFF1976D2),
+                      ),
+                      SizedBox(width: 12.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Item type',
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                color: Colors.grey.shade600,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            SizedBox(height: 2.h),
+                            Text(
+                              item['type'],
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 12.h),
-            Row(
-              children: [
-                Icon(Iconsax.tag, size: 14.sp, color: Colors.grey.shade500),
-                SizedBox(width: 4.w),
-                Text(
-                  'Type: ${item['type']}',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: Colors.grey.shade600,
-                  ),
-                ),
-                SizedBox(width: 16.w),
-                Icon(
-                  Iconsax.box_tick,
-                  size: 14.sp,
-                  color: Colors.grey.shade500,
-                ),
-                SizedBox(width: 4.w),
-                Text(
-                  'Qty: ${item['quantity']}',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: Colors.grey.shade600,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
+}
 }

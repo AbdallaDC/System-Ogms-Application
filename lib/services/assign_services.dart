@@ -1,178 +1,133 @@
-// // // import 'package:dio/dio.dart';
-// // // import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-// // // import 'package:online_garage_management_system/model/assign_model.dart';
 
-// // // class AssignService {
-// // //   final Dio _dio = Dio();
-// // //   final storage = const FlutterSecureStorage();
+import 'dart:convert';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-// // //   Future<List<AssignModel>> fetchMyAssignments() async {
-// // //     try {
-// // //       final token = await storage.read(key: 'token');
-// // //       if (token == null) throw Exception("No auth token found");
+import 'package:online_garage_management_system/services/auth_services.dart';
+import 'package:online_garage_management_system/model/assign_model.dart';
 
-// // //       final response = await _dio.get(
-// // //         'https://online-garage-backend.onrender.com/api/v1/assigns',
-// // //         options: Options(
-// // //   headers: {
-// // //     'Authorization': 'Token $token', 
-// // //     'Content-Type': 'application/json',
-// // //   },
-// // // ),
+class AssignWorkService {
+  static const String _baseUrl = 'https://online-garage-backend.onrender.com/api/v1';
+  final Dio _dio;
 
-// // //       );
+  AssignWorkService()
+      : _dio = Dio(
+          BaseOptions(
+            baseUrl: _baseUrl,
+            connectTimeout: const Duration(seconds: 30),
+            receiveTimeout: const Duration(seconds: 60),
+            headers: {'Content-Type': 'application/json'},
+          ),
+        ) {
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          final token = await AuthServices().getToken();
+          if (token != null) {
+            options.headers['Authorization'] = 'Token $token';
+            debugPrint('AssignWorkService: Attached token → Token $token');
+          }
+          return handler.next(options);
+        },
+        onError: (DioException e, handler) async {
+          debugPrint('AssignWorkService Error: ${e.message}');
+          if (e.response?.statusCode == 401) {
+            debugPrint('AssignWorkService: 401 Unauthorized.');
+          }
+          return handler.next(e);
+        },
+      ),
+    );
+  }
 
-// // //       if (response.statusCode == 200) {
-// // //         final List<dynamic> data = response.data['data'];
-// // //         return data.map((e) => AssignModel.fromJson(e)).toList();
-// // //       } else {
-// // //         throw Exception("Failed to load assigned work");
-// // //       }
-// // //     } catch (e) {
-// // //       throw Exception("AssignService error: $e");
-// // //     }
-// // //   }
-// // // }
+  Future<String?> getUserIdFromPrefs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final userJson = prefs.getString('user_data');
+      if (userJson != null) {
+        final user = jsonDecode(userJson);
+        return user['_id']?.toString();
+      }
+      return null;
+    } catch (e) {
+      debugPrint('Error getting user ID from prefs: $e');
+      return null;
+    }
+  }
 
+  Future<List<AssignModel>> fetchMyAssignedWorks() async {
+    final userId = await getUserIdFromPrefs();
+    if (userId == null) {
+      throw Exception("User ID not found in local storage.");
+    }
 
-// // import 'package:dio/dio.dart';
-// // import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-// // import 'package:online_garage_management_system/model/assign_model.dart';
-// // import 'package:online_garage_management_system/services/auth_services.dart';
+    try {
+      debugPrint("Fetching assigned works for user: $userId");
+      final response = await _dio.get('/assigns/user/$userId');
 
-// // class AssignService {
-// //   final Dio _dio = Dio();
-// //   final storage = const FlutterSecureStorage();
+      if (response.statusCode == 200) {
+        final data = response.data;
+        debugPrint('API response: ${data.toString()}');
 
-// //   Future<List<AssignModel>> fetchMyAssignments() async {
-// //     try {
-// //       final token = await storage.read(key: 'token');
-// //       if (token == null) throw Exception("No auth token found");
+        if (data['assign'] == null) {
+          return [];
+        }
 
-// //       final userData = await AuthServices().getUserData();
-// //       final userId = userData?['_id'];
-// //       if (userId == null) throw Exception("No user ID found");
+        if (data['assign'] is! List) {
+          throw Exception("Expected List but got ${data['assign'].runtimeType}");
+        }
 
-// //       final response = await _dio.get(
-// //         'https://online-garage-backend.onrender.com/api/v1/assigns/user/$userId',
-// //         options: Options(
-// //           headers: {
-// //             'Authorization': 'Token $token', // ✅ Token, not Bearer
-// //             'Content-Type': 'application/json',
-// //           },
-// //         ),
-// //       );
+        return (data['assign'] as List).map<AssignModel>((e) {
+          try {
+            return AssignModel.fromJson(e is Map<String, dynamic> ? e : {});
+          } catch (e) {
+            debugPrint('Error parsing assign item: $e');
+            return AssignModel(
+              id: '',
+              assignId: '',
+              status: 'error',
+              createdAt: '',
+              usedInventory: [],
+              transferHistory: [],
+            );
+          }
+        }).toList();
+      } else {
+        throw Exception(
+          "Failed to fetch assigned works. Status code: ${response.statusCode}",
+        );
+      }
+    } on DioException catch (e) {
+      debugPrint('Dio error: ${e.response?.data ?? e.message}');
+      throw Exception("Failed to fetch assigned works: ${e.message}");
+    } catch (e) {
+      debugPrint('Unexpected error: $e');
+      throw Exception("Unexpected error: $e");
+    }
+  }
 
-// //       if (response.statusCode == 200) {
-// //         final List<dynamic> data = response.data['data'];
-// //         return data.map((e) => AssignModel.fromJson(e)).toList();
-// //       } else {
-// //         throw Exception("Failed to load assigned work: ${response.statusCode}");
-// //       }
-// //     } on DioException catch (e) {
-// //       throw Exception("AssignService Dio error: ${e.response?.data['message'] ?? e.message}");
-// //     } catch (e) {
-// //       throw Exception("AssignService general error: $e");
-// //     }
-// //   }
-// // }
+  Future<bool> updateAssignWorkStatus(String assignId, String newStatus) async {
+    try {
+      final response = await _dio.patch(
+        '/assigns/$assignId/status',
+        data: {'status': newStatus},
+      );
 
-
-// import 'package:Garage/model/assign_model.dart';
-// import 'package:Garage/services/auth_services.dart';
-// import 'package:dio/dio.dart';
-// import 'package:flutter/foundation.dart';
-// import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-
-
-// class AssignService {
-//   final Dio _dio = Dio();
-//   final storage = const FlutterSecureStorage();
-
-// //   Future<bool> updateStatus(String assignId, String status) async {
-// //   final token = await storage.read(key: 'token');
-// //   if (token == null) throw Exception("Token not found");
-
-// //   final response = await _dio.patch(
-// //     'https://online-garage-backend.onrender.com/api/v1/assigns/$assignId/status',
-// //     data: {'status': status},
-// //     options: Options(
-// //       headers: {
-// //         'Authorization': 'Token $token',
-// //         'Content-Type': 'application/json',
-// //       },
-// //     ),
-// //   );
-
-// //   if (response.statusCode == 200) {
-// //     return true;
-// //   } else {
-// //     throw Exception("Failed to update status");
-// //   }
-// // }
-
-// Future<bool> updateStatus(String assignId, String newStatus) async {
-//   final token = await storage.read(key: 'token');
-//   if (token == null) throw Exception("No auth token");
-
-//   final response = await _dio.patch(
-//     'https://online-garage-backend.onrender.com/api/v1/assigns/$assignId/status',
-//     data: {'status': newStatus},
-//     options: Options(
-//       headers: {
-//         'Authorization': 'Token $token',
-//         'Content-Type': 'application/json',
-//       },
-//     ),
-//   );
-
-//   return response.statusCode == 200;
-// }
-
-
-//   Future<List<AssignModel>> fetchMyAssignments() async {
-//     try {
-//       // Get stored token
-//       final token = await storage.read(key: 'token');
-//       if (token == null) throw Exception("No auth token found");
-
-//       // Get logged-in user ID
-//       final userData = await AuthServices().getUserData();
-//       final userId = userData?['_id'];
-//       if (userId == null) throw Exception("User ID not found");
-
-//       // Make the API call
-//       final response = await _dio.get(
-//         'https://online-garage-backend.onrender.com/api/v1/assigns/user/$userId',
-//         options: Options(
-//           headers: {
-//             'Authorization': 'Token $token', // ✅ WaafiPay-style token
-//             'Content-Type': 'application/json',
-//           },
-//         ),
-//       );
-
-//       debugPrint("AssignService: Status ${response.statusCode}");
-//       debugPrint("AssignService raw response: ${response.data}");
-
-//       // Handle response
-//       if (response.statusCode == 200) {
-//        final rawData = response.data['assign']; // ✅ correct
-
-
-//         if (rawData is List) {
-//           return rawData.map((e) => AssignModel.fromJson(e)).toList();
-//         } else {
-//           debugPrint("AssignService: data was null or not a List");
-//           return [];
-//         }
-//       } else {
-//         throw Exception("Failed to load assigned work: ${response.statusCode}");
-//       }
-//     } on DioException catch (e) {
-//       throw Exception("AssignService Dio error: ${e.response?.data['message'] ?? e.message}");
-//     } catch (e) {
-//       throw Exception("AssignService general error: $e");
-//     }
-//   }
-// }
+      if (response.statusCode == 200) {
+        debugPrint("Status updated successfully for assign: $assignId");
+        return true;
+      } else {
+        throw Exception(
+          "Failed to update status. Code: ${response.statusCode}",
+        );
+      }
+    } on DioException catch (e) {
+      debugPrint('Dio error updating status: ${e.response?.data ?? e.message}');
+      throw Exception("Failed to update status: ${e.message}");
+    } catch (e) {
+      debugPrint('Unexpected error updating status: $e');
+      throw Exception("Unexpected error: $e");
+    }
+  }
+}

@@ -48,6 +48,15 @@ Future<String?> getUserIdFromPrefs() async {
   return null;
 }
 
+Future<Map<String, int>> fetchBookingStats() async {
+  final bookings = await fetchMyBookings();
+
+  int total = bookings.length;
+  int upcoming = bookings.where((b) => b.status == 'pending').length;
+
+  return {'total': total, 'upcoming': upcoming};
+}
+
 Future<List<BookingModel>> fetchMyBookings() async {
   final userId = await getUserIdFromPrefs(); 
 

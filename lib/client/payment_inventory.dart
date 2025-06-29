@@ -81,85 +81,202 @@ class _PaymentInventoryScreenState extends State<PaymentInventoryScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text("Confirm Payment"),
+       title: const Text('Complete Payment', style: TextStyle(fontWeight: FontWeight.w300, fontSize: 14, letterSpacing: 1),),
         centerTitle: true,
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         elevation: 0,
       ),
       body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+  padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      // Summary Cards
+      Container(
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16.r),
+         
+        ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildSummaryTile("Item", widget.itemName),
+            Divider(height: 24.h, color: Colors.grey.shade100),
             _buildSummaryTile("Quantity", widget.quantity.toString()),
+            Divider(height: 24.h, color: Colors.grey.shade100),
             _buildSummaryTile("Inventory ID", widget.inventoryId),
-            _buildSummaryTile("Total Amount", "\$${widget.totalAmount.toStringAsFixed(2)}"),
-
-            SizedBox(height: 20.h),
-            Text("Phone Number", style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w500)),
-            SizedBox(height: 6.h),
-            TextField(
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(
-                hintText: "Enter payment number",
-                prefixIcon: Icon(Iconsax.call, size: 20.sp),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10.r)),
-              ),
-            ),
-
-            SizedBox(height: 16.h),
-            Text("Payment Method", style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w500)),
-            SizedBox(height: 6.h),
-            DropdownButtonFormField<String>(
-              value: _selectedMethod,
-              items: _methods.map((method) {
-                return DropdownMenuItem(
-                  value: method,
-                  child: Text(method.toUpperCase()),
-                );
-              }).toList(),
-              onChanged: (value) => setState(() => _selectedMethod = value!),
-              decoration: InputDecoration(
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10.r)),
-              ),
-            ),
-
-            const Spacer(),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _isSubmitting ? null : _submitPayment,
-                style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(vertical: 14.h),
-                  backgroundColor: primaryColor,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                ),
-                child: _isSubmitting
-                    ? const CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
-                    : Text("Confirm Payment", style: TextStyle(fontSize: 14.sp, color: Colors.white)),
+            Divider(height: 24.h, color: Colors.grey.shade100),
+            _buildSummaryTile(
+              "Total Amount", 
+              "\$${widget.totalAmount.toStringAsFixed(2)}",
+              valueStyle: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF1976D2),
               ),
             ),
           ],
         ),
       ),
+      SizedBox(height: 24.h),
+
+      // Phone Number Input
+      Text(
+        "Phone Number",
+        style: TextStyle(
+          fontSize: 12.sp,
+          fontWeight: FontWeight.w400,
+          color: Colors.grey.shade600,
+          letterSpacing: 0.5,
+        ),
+      ),
+      SizedBox(height: 8.h),
+      TextField(
+        controller: _phoneController,
+        keyboardType: TextInputType.phone,
+        style: TextStyle(fontSize: 14.sp),
+        decoration: InputDecoration(
+          hintText: "25261xxxxxxx",
+          hintStyle: TextStyle(color: Colors.grey.shade400),
+          prefixIcon: Container(
+            padding: EdgeInsets.all(14.w),
+            child: Icon(
+              Iconsax.call,
+              size: 20.sp,
+              color: Colors.grey.shade700,
+            ),
+          ),
+          filled: true,
+          fillColor: Colors.grey.shade50,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12.r),
+            borderSide: BorderSide.none,
+          ),
+          contentPadding: EdgeInsets.symmetric(
+            vertical: 16.h,
+            horizontal: 16.w,
+          ),
+        ),
+      ),
+      SizedBox(height: 20.h),
+
+      // Payment Method Dropdown
+      Text(
+        "Payment Method",
+        style: TextStyle(
+          fontSize: 12.sp,
+          fontWeight: FontWeight.w400,
+          color: Colors.grey.shade600,
+          letterSpacing: 0.5,
+        ),
+      ),
+      SizedBox(height: 8.h),
+      Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12.r),
+          color: Colors.grey.shade50,
+        ),
+        child: DropdownButtonFormField<String>(
+          value: _selectedMethod,
+          isExpanded: true,
+          icon: Icon(Iconsax.arrow_down_1, size: 18.w),
+          items: _methods.map((method) {
+            return DropdownMenuItem(
+              value: method,
+              child: Text(
+                method.toUpperCase(),
+                style: TextStyle(fontSize: 14.sp),
+              ),
+            );
+          }).toList(),
+          onChanged: (value) => setState(() => _selectedMethod = value!),
+          decoration: InputDecoration(
+            border: InputBorder.none,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: 16.w,
+              vertical: 16.h,
+            ),
+          ),
+          style: TextStyle(
+            fontSize: 14.sp,
+            color: Colors.black87,
+          ),
+        ),
+      ),
+      const Spacer(),
+
+      // Confirm Button
+     SizedBox(
+  width: 380.w,
+  child: ElevatedButton(
+    onPressed: _isSubmitting ? null : _submitPayment,
+    style: ElevatedButton.styleFrom(
+      foregroundColor: Colors.white,
+      backgroundColor: const Color(0xFF1976D2),
+      padding: EdgeInsets.symmetric(vertical: 18.h),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      elevation: 0,
+      shadowColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+    ),
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        if (_isSubmitting)
+          Positioned(
+            left: 20.w,
+            child: SizedBox(
+              width: 20.w,
+              height: 20.w,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        Text(
+          _isSubmitting ? "PROCESSING..." : "Confirm Payment",
+          style: TextStyle(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w400,
+            letterSpacing: 1,
+          ),
+        ),
+      ],
+    ),
+  ),
+),
+    ],
+  ),
+),
+
+
     );
   }
 
-  Widget _buildSummaryTile(String label, String value) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 12.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: TextStyle(fontSize: 13.sp, color: Colors.grey.shade600)),
-          Text(value, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w600)),
-        ],
+Widget _buildSummaryTile(String label, String value, {TextStyle? valueStyle}) {
+  return Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Text(
+        label,
+        style: TextStyle(
+          fontSize: 14.sp,
+          color: Colors.grey.shade600,
+        ),
       ),
-    );
-  }
+      Text(
+        value,
+        style: valueStyle ?? TextStyle(
+          fontSize: 14.sp,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    ],
+  );
+}
 }

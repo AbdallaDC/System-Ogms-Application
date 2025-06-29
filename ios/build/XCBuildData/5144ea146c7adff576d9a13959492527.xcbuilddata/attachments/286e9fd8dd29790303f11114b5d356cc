@@ -1,0 +1,18 @@
+{
+  "" : {
+    "diagnostics" : "/Users/abdiaziz/Documents/online_garage_management_system/ios/build/Runner.build/Debug-iphoneos/RunnerTests.build/Objects-normal/arm64/RunnerTests-master.dia",
+    "emit-module-dependencies" : "/Users/abdiaziz/Documents/online_garage_management_system/ios/build/Runner.build/Debug-iphoneos/RunnerTests.build/Objects-normal/arm64/RunnerTests-master-emit-module.d",
+    "emit-module-diagnostics" : "/Users/abdiaziz/Documents/online_garage_management_system/ios/build/Runner.build/Debug-iphoneos/RunnerTests.build/Objects-normal/arm64/RunnerTests-master-emit-module.dia",
+    "swift-dependencies" : "/Users/abdiaziz/Documents/online_garage_management_system/ios/build/Runner.build/Debug-iphoneos/RunnerTests.build/Objects-normal/arm64/RunnerTests-master.swiftdeps"
+  },
+  "/Users/abdiaziz/Documents/online_garage_management_system/ios/RunnerTests/RunnerTests.swift" : {
+    "const-values" : "/Users/abdiaziz/Documents/online_garage_management_system/ios/build/Runner.build/Debug-iphoneos/RunnerTests.build/Objects-normal/arm64/RunnerTests.swiftconstvalues",
+    "dependencies" : "/Users/abdiaziz/Documents/online_garage_management_system/ios/build/Runner.build/Debug-iphoneos/RunnerTests.build/Objects-normal/arm64/RunnerTests.d",
+    "diagnostics" : "/Users/abdiaziz/Documents/online_garage_management_system/ios/build/Runner.build/Debug-iphoneos/RunnerTests.build/Objects-normal/arm64/RunnerTests.dia",
+    "index-unit-output-path" : "/Runner.build/Debug-iphoneos/RunnerTests.build/Objects-normal/arm64/RunnerTests.o",
+    "llvm-bc" : "/Users/abdiaziz/Documents/online_garage_management_system/ios/build/Runner.build/Debug-iphoneos/RunnerTests.build/Objects-normal/arm64/RunnerTests.bc",
+    "object" : "/Users/abdiaziz/Documents/online_garage_management_system/ios/build/Runner.build/Debug-iphoneos/RunnerTests.build/Objects-normal/arm64/RunnerTests.o",
+    "swift-dependencies" : "/Users/abdiaziz/Documents/online_garage_management_system/ios/build/Runner.build/Debug-iphoneos/RunnerTests.build/Objects-normal/arm64/RunnerTests.swiftdeps",
+    "swiftmodule" : "/Users/abdiaziz/Documents/online_garage_management_system/ios/build/Runner.build/Debug-iphoneos/RunnerTests.build/Objects-normal/arm64/RunnerTests~partial.swiftmodule"
+  }
+}

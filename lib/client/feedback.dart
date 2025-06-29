@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:iconsax/iconsax.dart';
+import 'package:online_garage_management_system/client/notification_helper.dart';
 import 'package:online_garage_management_system/services/feedback_services.dart';
 
 
@@ -29,6 +30,12 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
         rating: _selectedRating,
         comment: _feedbackController.text.trim(),
       );
+
+      await NotificationHelper.showNotification(
+    id: 2,
+    title: 'Thanks for Your Feedback',
+    body: 'We appreciate your input. It helps us improve our service.',
+  );
 
       if (!mounted) return;
       Navigator.pop(context);

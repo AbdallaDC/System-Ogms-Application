@@ -1,12 +1,18 @@
 
+
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
+import 'package:iconly/iconly.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:online_garage_management_system/client/feedback.dart';
 import 'package:online_garage_management_system/client/history_services.dart';
 import 'package:online_garage_management_system/client/inventory_screen.dart';
-
+import 'package:online_garage_management_system/client/about_screen.dart';
+import 'package:online_garage_management_system/client/services_screen.dart';
+import 'package:online_garage_management_system/client/support_screen.dart';
+import 'package:online_garage_management_system/services/bookings_services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   runApp(const MyApp());
@@ -35,8 +41,37 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class ClientHomeScreen extends StatelessWidget {
+class ClientHomeScreen extends StatefulWidget {
   const ClientHomeScreen({super.key});
+
+  @override
+  State<ClientHomeScreen> createState() => _ClientHomeScreenState();
+}
+
+class _ClientHomeScreenState extends State<ClientHomeScreen> {
+  late Future<Map<String, int>> _bookingStatsFuture;
+  String userName = 'User';
+  String userEmail = 'email@example.com';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+    _bookingStatsFuture = MyBookingsServiceApi().fetchBookingStats();
+  }
+
+  Future<void> _loadUserData() async {
+    final prefs = await SharedPreferences.getInstance();
+    final userJson = prefs.getString('user_data');
+    if (userJson != null) {
+      final user = jsonDecode(userJson);
+      setState(() {
+        userName = user['name'] ?? 'User';
+        userEmail = user['email'] ?? 'email@example.com';
+      });
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -62,161 +97,29 @@ class ClientHomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Welcome Header
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Welcome Back",
-                          style: TextStyle(
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.w400,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                        SizedBox(height: 4.h),
-                        Text(
-                          "Customer Name",
-                          style: TextStyle(
-                            fontSize: 18.sp, letterSpacing: 1,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      width: 48.w,
-                      height: 48.h,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: Colors.white,
-                        border: Border.all(
-                          color: const Color(0xFFE0E5EC),
-                          width: 1,
-                        ),
-                      ),
-                      child: const Icon(
-                        Iconsax.profile_circle,
-                        color: Color(0xFF1976D2),
-                      ),
-                    ),
-                  ],
-                ),
+                _buildWelcomeHeader(),
                 SizedBox(height: 24.h),
 
                 // Promo Banner
-                Container(
-                  width: double.infinity,
-                  height: 150.h,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20.r),
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF1976D2), Color(0xFF42A5F5)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                  ),
-                  padding: EdgeInsets.all(20.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Special Offer!",
-                        style: TextStyle(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                      SizedBox(height: 8.h),
-                      Text(
-                        "Get on your next service booking",
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          color: Colors.white.withOpacity(0.9),
-                        ),
-                      ),
-                      SizedBox(height: 16.h),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 16.w,
-                          vertical: 8.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(30.r),
-                        ),
-                        child: Text(
-                          "Book Now",
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF1976D2),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                _buildPromoBanner(),
                 SizedBox(height: 24.h),
 
                 // Stats Cards
-                Row(
-                  children: [
-                    _buildStatCard("Total Bookings", "4", Iconsax.clipboard),
-                    SizedBox(width: 12.w),
-                    _buildStatCard("Upcoming", "1", Iconsax.calendar_1),
-                  ],
+                FutureBuilder<Map<String, int>>(
+                  future: _bookingStatsFuture,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: CircularProgressIndicator());
+                    } else if (snapshot.hasError) {
+                      return Text("Error: ${snapshot.error}");
+                    }
+                    return _buildStatsRow(snapshot.data!);
+                  },
                 ),
                 SizedBox(height: 24.h),
 
-                // Quick Actions
-                Text(
-                  "Quick Actions",
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w400, letterSpacing: 1,
-                    color: Colors.black,
-                  ),
-                ),
-                SizedBox(height: 16.h),
-
-                GridView.count(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: 2,
-                  childAspectRatio: 1.5,
-                  crossAxisSpacing: 16.w,
-                  mainAxisSpacing: 16.h,
-                  children: [
-                    _buildQuickButton("Service History", Iconsax.clock, () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const HistoryServicesScreen(),
-                        ),
-                      );
-                    }),
-                    _buildQuickButton("Notifications", Iconsax.notification, () {
-                      // Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen()));
-                    }),
-                    _buildQuickButton("Support", Iconsax.message_question, () {
-                      // Navigator.push(context, MaterialPageRoute(builder: (_) => const SupportScreen()));
-                    }),
-                    _buildQuickButton("Feedback", Iconsax.chart, () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const FeedbackScreen(bookingId: ''),
-                        ),
-                      );
-                    }),
-                  ],
-                ),
+                // Quick Actions Section
+                _buildQuickActionsSection(),
               ],
             ),
           ),
@@ -225,58 +128,299 @@ class ClientHomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDrawerHeader() {
+  Widget _buildWelcomeHeader() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "Welcome Back",
+              style: TextStyle(
+                fontSize: 15.sp,
+                fontWeight: FontWeight.w400,
+                color: Colors.grey[600],
+              ),
+            ),
+            SizedBox(height: 4.h),
+            Text(
+              "Garage Management",
+              style: TextStyle(
+                fontSize: 18.sp,
+                letterSpacing: 1,
+                fontWeight: FontWeight.w400,
+                color: Colors.black,
+              ),
+            ),
+          ],
+        ),
+       
+      ],
+    );
+  }
+
+  Widget _buildPromoBanner() {
     return Container(
-      padding: EdgeInsets.only(
-        top: 50.h,
-        bottom: 20.h,
-        left: 20.w,
-        right: 125.w,
-      ),
+      width: double.infinity,
+      height: 150.h,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [const Color(0xFF1976D2), const Color(0xFF2196F3)],
+        borderRadius: BorderRadius.circular(20.r),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1976D2), Color(0xFF42A5F5)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: Offset(0, 5),
-          ),
-        ],
       ),
+      padding: EdgeInsets.all(20.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircleAvatar(
-            radius: 30.r,
-            backgroundColor: Colors.white,
-            child: Icon(
-              Icons.person,
-              size: 32.sp,
-              color: const Color(0xFF1976D2),
-            ),
-          ),
-          SizedBox(height: 16.h),
           Text(
-            'Abdiaziiz',
+            "Special Offer!",
             style: TextStyle(
               fontSize: 18.sp,
               fontWeight: FontWeight.bold,
               color: Colors.white,
             ),
           ),
-          SizedBox(height: 4.h),
+          SizedBox(height: 8.h),
           Text(
-            'cabdiii@gexample.com',
+            "Get on your next service booking",
             style: TextStyle(
-              fontSize: 12.sp,
+              fontSize: 14.sp,
               color: Colors.white.withOpacity(0.9),
             ),
           ),
+          SizedBox(height: 16.h),
+          GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ClientServicesScreen()),
+              );
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(30.r),
+              ),
+              child: Text(
+                "Book Now",
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF1976D2),
+                ),
+              ),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildStatsRow(Map<String, int> data) {
+    return Row(
+      children: [
+        _buildStatCard(
+          "Total Bookings",
+          data['total'].toString(),
+          Iconsax.clipboard,
+        ),
+        SizedBox(width: 12.w),
+        _buildStatCard(
+          "Upcoming",
+          data['upcoming'].toString(),
+          Iconsax.calendar_1,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatCard(String title, String value, IconData icon) {
+    return Expanded(
+      child: Container(
+        height: 100.h,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(color: Colors.grey.shade200, width: 1),
+        ),
+        padding: EdgeInsets.all(16.w),
+        child: Row(
+          children: [
+            Container(
+              width: 40.w,
+              height: 40.h,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.r),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF1976D2), Color(0xFF2196F3)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: Icon(icon, color: Colors.white, size: 20.sp),
+            ),
+            SizedBox(width: 8.w),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.black87,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Text(
+                  title.toLowerCase(),
+                  style: TextStyle(
+                    fontSize: 9.sp,
+                    color: Colors.grey.shade600,
+                    letterSpacing: 1.0,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickActionsSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              "Quick Actions",
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w500,
+                color: Colors.black87,
+              ),
+            ),
+          
+          ],
+        ),
+        SizedBox(height: 16.h),
+        Column(
+          children: [
+            _buildQuickActionItem(
+              "Service History",
+              "View your past service records",
+              Iconsax.clock,
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const HistoryServicesScreen(),
+                ),
+              ),
+            ),
+            SizedBox(height: 12.h),
+            _buildQuickActionItem(
+              "About Us",
+              "Learn more about our services",
+              Iconsax.info_circle,
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AboutScreen()),
+              ),
+            ),
+            SizedBox(height: 12.h),
+            _buildQuickActionItem(
+              "Support",
+              "Get help with any issues",
+              Iconsax.message_question,
+              () => showSupportBottomSheet(context),
+            ),
+            SizedBox(height: 12.h),
+            _buildQuickActionItem(
+              "Feedback",
+              "Share your experience with us",
+              Iconsax.chart,
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const FeedbackScreen(bookingId: ''),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickActionItem(
+    String title,
+    String subtitle,
+    IconData icon,
+    VoidCallback onTap,
+  ) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(
+            color: const Color(0xFFE0E5EC).withOpacity(0.5),
+            width: 1,
+          ),
+         
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 48.w,
+              height: 48.h,
+              decoration: BoxDecoration(
+                color: const Color(0xFF1976D2).withOpacity(0.1),
+                //shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(13.r)
+              ),
+              child: Icon(icon, size: 24.sp, color: const Color(0xFF1976D2)),
+            ),
+            SizedBox(width: 16.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w400,
+                      color: Colors.black87,
+                      letterSpacing: 1
+                    ),
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    subtitle,
+                    style: TextStyle(fontSize: 11.sp, color: Colors.grey[600], 
+                    letterSpacing: 0.5
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right, size: 20.sp, color: Colors.grey[400]),
+          ],
+        ),
       ),
     );
   }
@@ -288,7 +432,6 @@ class ClientHomeScreen extends StatelessWidget {
       child: Column(
         children: [
           _buildDrawerHeader(),
-          // Navigation Items
           Expanded(
             child: ListView(
               padding: EdgeInsets.symmetric(vertical: 16.h),
@@ -299,36 +442,19 @@ class ClientHomeScreen extends StatelessWidget {
                   isSelected: true,
                   onTap: () => Navigator.pop(context),
                 ),
-            
                 SizedBox(height: 7.h),
                 _buildDrawerItem(
                   icon: Iconsax.box,
                   title: "Inventory",
-                  onTap: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (context)=>ClientInventoryScreen()));
-                  },
+                  onTap:
+                      () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ClientInventoryScreen(),
+                        ),
+                      ),
                 ),
-                SizedBox(height: 7.h),
-                _buildDrawerItem(
-                  icon: Iconsax.transaction_minus,
-                  title: "Transaction",
-                  onTap: () => _navigateTo(context, "/inventory"),
-                ),
-                SizedBox(height: 6.h),
-                _buildDrawerItem(
-                  icon: Iconsax.card,
-                  title: "Payments",
-                  onTap: () {
-                  
-                  },
-                ),
-
                 Divider(height: 32.h, indent: 24.w, endIndent: 24.w),
-                _buildDrawerItem(
-                  icon: Iconsax.setting,
-                  title: "Settings",
-                  onTap: () => _navigateTo(context, "/settings"),
-                ),
                 _buildDrawerItem(
                   icon: Iconsax.logout,
                   title: "Logout",
@@ -342,128 +468,54 @@ class ClientHomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatCard(String title, String value, IconData icon) {
-    return Expanded(
-      child: Container(
-        height: 100.h,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16.r),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 1.r,
-              offset: Offset(0, 1.h),
-            ),
-          ],
-          border: Border.all(
-            color: const Color(0xFFE0E5EC).withOpacity(0.7),
-            width: 0.5,
-          ),
+  Widget _buildDrawerHeader() {
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF1976D2), Color(0xFF2196F3)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
-        padding: EdgeInsets.all(16.w),
-        child: Row(
-          children: [
-            Container(
-              width: 48.w,
-              height: 48.h,
-              decoration: BoxDecoration(
-                color: const Color(0xFF1976D2).withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12.r),
-                gradient: LinearGradient(
-                  colors: [
-                    const Color(0xFF1976D2).withOpacity(0.15),
-                    const Color(0xFF1976D2).withOpacity(0.05),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-              child: Icon(icon, color: const Color(0xFF1976D2), size: 24.sp),
-            ),
-            SizedBox(width: 5.w),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+      ),
+      padding: EdgeInsets.only(
+        top: 90.h,
+        bottom: 24.h,
+        left: 20.w,
+        right: 20.w,
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 28.r,
+            backgroundColor: Colors.white,
+            child: Icon(Icons.person, size: 30.sp, color: Color(0xFF1976D2)),
+          ),
+          SizedBox(width: 16.w),
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  value,
+                  userName,
                   style: TextStyle(
                     fontSize: 16.sp,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
                   ),
                 ),
                 SizedBox(height: 4.h),
                 Text(
-                  title,
+                  userEmail,
                   style: TextStyle(
-                    fontSize: 9.sp,
-                    color: Colors.grey[600],
-                    letterSpacing: 0.8,
+                    fontSize: 12.sp,
+                    color: Colors.white.withOpacity(0.9),
                   ),
                 ),
               ],
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildQuickButton(String label, IconData icon, VoidCallback ontap) {
-    return GestureDetector(
-      onTap: ontap,
-      child: Container(
-        padding: EdgeInsets.all(16.w),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16.r),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 1.r,
-              offset: Offset(0, 1.h),
-            ),
-          ],
-          border: Border.all(
-            color: const Color(0xFFE0E5EC).withOpacity(0.7),
-            width: 0.8,
           ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 52.w,
-              height: 52.h,
-              decoration: BoxDecoration(
-                color: const Color(0xFF1976D2).withOpacity(0.1),
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    const Color(0xFF1976D2).withOpacity(0.15),
-                    const Color(0xFF1976D2).withOpacity(0.05),
-                  ],
-                  center: Alignment.topLeft,
-                  radius: 0.8,
-                ),
-              ),
-              child: Icon(icon, size: 26.sp, color: const Color(0xFF1976D2)),
-            ),
-            SizedBox(height: 0.h),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w300,
-                letterSpacing: 1,
-                color: Colors.black.withOpacity(0.8),
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -480,17 +532,13 @@ class ClientHomeScreen extends StatelessWidget {
         size: 25.sp,
         color: isSelected ? const Color(0xFF1976D2) : Colors.grey[600],
       ),
-
       title: Text(
         title,
         style: TextStyle(
-          fontSize: 14.sp, // Smaller font size
-          fontWeight: FontWeight.w400, // Lighter font weight
-          color:
-              isSelected
-                  ? const Color(0xFF1976D2)
-                  : Colors.grey[600], // Lighter text color
-          letterSpacing: 0.1, // Tighter letter spacing
+          fontSize: 14.sp,
+          fontWeight: FontWeight.w400,
+          color: isSelected ? const Color(0xFF1976D2) : Colors.grey[600],
+          letterSpacing: 0.1,
         ),
       ),
       trailing:
@@ -507,13 +555,6 @@ class ClientHomeScreen extends StatelessWidget {
       dense: true,
       visualDensity: VisualDensity.compact,
     );
-  }
-
-  void _navigateTo(BuildContext context, String route) {
-    Navigator.pop(context);
-    // Implement your navigation logic
-    // Navigator.pushNamed(context, route);
-    print("Navigating to: $route");
   }
 
   void _logout(BuildContext context) {

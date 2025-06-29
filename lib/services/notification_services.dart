@@ -1,97 +1,77 @@
-// import 'package:dio/dio.dart';
-// import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-// import 'package:shared_preferences/shared_preferences.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-// class NotificationService {
-//   static final NotificationService _instance = NotificationService._internal();
-//   factory NotificationService() => _instance;
-//   NotificationService._internal();
+import 'package:online_garage_management_system/model/notification_model.dart';
 
-//   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-//       FlutterLocalNotificationsPlugin();
+class NotificationServices {
+  static const String _baseUrl =
+      'https://online-garage-backend.onrender.com/api/v1';
 
-//   final Dio _dio = Dio(
-//     BaseOptions(
-//       baseUrl: 'https://online-garage-backend.onrender.com/api/v1',
-//       headers: {'Content-Type': 'application/json'},
-//     ),
-//   );
+  final Dio _dio = Dio(
+    BaseOptions(
+      baseUrl: _baseUrl,
+      headers: {'Content-Type': 'application/json'},
+    ),
+  );
 
-//   Future<void> initialize() async {
-//     const AndroidInitializationSettings androidInit =
-//         AndroidInitializationSettings('@mipmap/ic_launcher');
+  Future<String?> _getToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    if (token == null) {
+      throw Exception('No authentication token found');
+    }
+    return token;
+  }
 
-//     const InitializationSettings settings = InitializationSettings(
-//       android: androidInit,
-//     );
+  Future<List<NotificationModel>> fetchUserNotifications() async {
+    final token = await _getToken();
+    try {
+      final response = await _dio.get(
+        '/notifications/',
+        options: Options(headers: {'Authorization': 'Token $token'}),
+      );
 
-//     await flutterLocalNotificationsPlugin.initialize(settings);
-//   }
+      debugPrint('Notifications Response: ${response.data}');
 
-//   Future<String?> _getToken() async {
-//     final prefs = await SharedPreferences.getInstance();
-//     return prefs.getString('auth_token');
-//   }
+      if (response.statusCode == 200) {
+        final List data = response.data['notifications'];
+        return data.map((e) => NotificationModel.fromJson(e)).toList();
+      } else {
+        throw Exception('Failed to load notifications: ${response.statusCode}');
+      }
+    } on DioError catch (e) {
+      debugPrint('Notification fetch error: ${e.toString()}');
+      debugPrint('Error Response: ${e.response?.data}');
+      throw Exception('Error: ${e.response?.data['message'] ?? e.message}');
+    }
+  }
 
-//   Future<String?> _getUserId() async {
-//     final prefs = await SharedPreferences.getInstance();
-//     return prefs.getString('user_id');
-//   }
+  Future<void> markAllAsRead() async {
+    final token = await _getToken();
+    try {
+      await _dio.put(
+        '/notifications/mark-all-as-read',
+        options: Options(headers: {'Authorization': 'Token $token'}),
+      );
+      debugPrint('All notifications marked as read.');
+    } catch (e) {
+      debugPrint('Error marking all as read: $e');
+      rethrow;
+    }
+  }
 
-//   Future<void> fetchAndShowNotifications() async {
-//     final token = await _getToken();
-//     final userId = await _getUserId();
-//     if (token == null || userId == null) return;
-
-//     try {
-//       final response = await _dio.get(
-//         '/notifications',
-//         queryParameters: {'user_id': userId},
-//         options: Options(headers: {'Authorization': 'Token $token'}),
-//       );
-
-//       final notifications = response.data['notifications'] ?? [];
-
-//       for (var notif in notifications) {
-//         if (notif['seen'] == false) {
-//           await _showLocalNotification(
-//             title: notif['title'],
-//             body: notif['message'],
-//           );
-
-//           // Optionally: mark as seen
-//           await _dio.patch(
-//             '/notifications/${notif['_id']}',
-//             data: {'seen': true},
-//             options: Options(headers: {'Authorization': 'Token $token'}),
-//           );
-//         }
-//       }
-//     } catch (e) {
-//       print('Failed to fetch notifications: $e');
-//     }
-//   }
-
-//   Future<void> _showLocalNotification({
-//     required String title,
-//     required String body,
-//   }) async {
-//     const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-//       'garage_channel',
-//       'Garage Notifications',
-//       importance: Importance.high,
-//       priority: Priority.high,
-//     );
-
-//     const NotificationDetails platformDetails = NotificationDetails(
-//       android: androidDetails,
-//     );
-
-//     await flutterLocalNotificationsPlugin.show(
-//       DateTime.now().millisecondsSinceEpoch ~/ 1000,
-//       title,
-//       body,
-//       platformDetails,
-//     );
-//   }
-// }
+  Future<void> deleteAllNotifications() async {
+    final token = await _getToken();
+    try {
+      await _dio.delete(
+        '/notifications/clear-all',
+        options: Options(headers: {'Authorization': 'Token $token'}),
+      );
+      debugPrint('All notifications deleted.');
+    } catch (e) {
+      debugPrint('Error deleting all notifications: $e');
+      rethrow;
+    }
+  }
+}
