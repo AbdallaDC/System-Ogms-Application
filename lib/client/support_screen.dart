@@ -67,26 +67,9 @@ void showSupportBottomSheet(BuildContext context) {
               SizedBox(height: 32.h),
               
               // Support options
-              _buildSupportTile(
-                icon: Iconsax.message,
-                title: "WhatsApp Chat",
-                subtitle: "Get instant responses",
-                onTap: () async {
-                  Navigator.pop(context);
-                  await launchWhatsApp();
-                },
-              ),
-              SizedBox(height: 16.h),
+            
               
-              _buildSupportTile(
-                icon: Iconsax.sms,
-                title: "Email Us",
-                subtitle: "Detailed support requests",
-                onTap: () async {
-                  Navigator.pop(context);
-                  await launchEmail();
-                },
-              ),
+            
               SizedBox(height: 16.h),
               
               _buildSupportTile(

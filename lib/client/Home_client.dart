@@ -442,7 +442,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
                   isSelected: true,
                   onTap: () => Navigator.pop(context),
                 ),
-                SizedBox(height: 7.h),
+                SizedBox(height: 10.h),
                 _buildDrawerItem(
                   icon: Iconsax.box,
                   title: "Inventory",
@@ -455,11 +455,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
                       ),
                 ),
                 Divider(height: 32.h, indent: 24.w, endIndent: 24.w),
-                _buildDrawerItem(
-                  icon: Iconsax.logout,
-                  title: "Logout",
-                  onTap: () => _logout(context),
-                ),
+               
               ],
             ),
           ),

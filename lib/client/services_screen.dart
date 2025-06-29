@@ -79,23 +79,7 @@ class _ClientServicesScreenState extends State<ClientServicesScreen> {
           children: [
             SizedBox(height: 20.h),
             // Filter Tabs (simplified since we only have basic fields)
-            Container(
-              height: 40.h,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8.r),
-                border: Border.all(color: Colors.grey.shade200),
-              ),
-              child: Row(
-                children: [
-                  _buildTabItem('All', 0),
-                  _buildDivider(),
-                  _buildTabItem('Popular', 1),
-                  _buildDivider(),
-                  _buildTabItem('Affordable', 2),
-                ],
-              ),
-            ),
+           
             SizedBox(height: 16.h),
             // Services List
             Expanded(
