@@ -19,6 +19,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _licenseController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _vehicleController = TextEditingController();
 
   final _formKey = GlobalKey<FormState>();
 
@@ -119,6 +120,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             return null;
                           },
                         ),
+                         SizedBox(height: 20.h),
+                         _buildTextField(
+                          icon: Iconsax.card_edit,
+                          hintText: 'Vehicle Type',
+                          controller: _vehicleController,
+                        ),
 
                         SizedBox(height: 20.h),
 
@@ -189,6 +196,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 email: _emailController.text,
                                 address: _addressController.text,
                                 license: _licenseController.text,
+                                vehicle: _vehicleController.text,
                                 phone: _phoneController.text,
                                 password: _passwordController.text,
                               );

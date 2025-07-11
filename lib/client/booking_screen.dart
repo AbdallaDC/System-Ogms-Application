@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:iconsax/iconsax.dart';
@@ -46,6 +47,29 @@ class _ClientBookingScreenState extends State<ClientBookingScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+ Future<void> _cancelBooking(String bookingId) async {
+    try {
+      setState(() => _isLoading = true);
+      final success = await MyBookingsServiceApi().cancelBooking(bookingId);
+      if (success) {
+        await _fetchBookings(); // Refresh the bookings list
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Booking cancelled successfully")),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Failed to cancel booking")),
+        );
+      }
+    } catch (e) {
+      debugPrint("Cancel booking error: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("An error occurred")),
+      );
+    } finally {
+      setState(() => _isLoading = false);
+    }
   }
 
   Future<void> _fetchBookings() async {
@@ -348,89 +372,391 @@ class _ClientBookingScreenState extends State<ClientBookingScreen> {
               ),
             ),
             // Action Buttons
-            Padding(
-              padding: EdgeInsets.all(16.w),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () async {
-                        final exists = await FeedbackService().feedbackExists(
-                          booking.id ?? '',
-                        );
+ Padding(
+  padding: EdgeInsets.all(16.w),
+  child: Column(
+    children: [
+      // Status badge at top (now full width)
+      Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
+        decoration: BoxDecoration(
+          color: statusColor.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(8.r),
+          border: Border.all(
+            color: statusColor.withOpacity(0.3),
+            width: 1.0,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+         
+            SizedBox(width: 8.w),
+            Text(
+              booking.status?.capitalize() ?? '',
+              style: TextStyle(
+                fontSize: 13.sp,
+                color: statusColor,
+                fontWeight: FontWeight.w400,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ],
+        ),
+      ),
+      SizedBox(height: 16.h),
+
+      // Action buttons row
+      Row(
+        children: [
+          if (isPending) // Cancel button with animation
+            Expanded(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                child: ElevatedButton(
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    showDialog(
+                      context: context,
+                      builder: (context) => Dialog(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16.r),
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.all(24.w),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Iconsax.warning_2,
+                                size: 48.w,
+                                color: Colors.orange,
+                              ),
+                              SizedBox(height: 16.h),
+                              Text(
+                                "Confirm Cancellation",
+                                style: TextStyle(
+                                  fontSize: 18.sp,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              SizedBox(height: 8.h),
+                              Text(
+                                "This action cannot be undone. Are you sure?",
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                              SizedBox(height: 24.h),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: OutlinedButton(
+                                      onPressed: () {
+                                        Navigator.pop(context);
+                                      },
+                                      style: OutlinedButton.styleFrom(
+                                        padding: EdgeInsets.symmetric(vertical: 14.h),
+                                        side: BorderSide(
+                                          color: Colors.grey.shade300,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12.r),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        "Go Back",
+                                        style: TextStyle(
+                                          color: Colors.grey.shade800,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 16.w),
+                                  Expanded(
+                                    child: ElevatedButton(
+                                      onPressed: () async {
+                                        Navigator.pop(context);
+                                        await _cancelBooking(booking.id ?? '');
+                                      },
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.red.shade400,
+                                        padding: EdgeInsets.symmetric(vertical: 14.h),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12.r),
+                                        ),
+                                        elevation: 0,
+                                      ),
+                                      child: const Text(
+                                        "Confirm",
+                                        style: TextStyle(color: Colors.white),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red.shade50,
+                    foregroundColor: Colors.red.shade400,
+                    padding: EdgeInsets.symmetric(vertical: 14.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      side: BorderSide(
+                        color: Colors.red.shade100,
+                        width: 1.5,
+                      ),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Iconsax.trash, size: 18.w),
+                      SizedBox(width: 8.w),
+                      Text(
+                        "Cancel Booking",
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          if (isPending) SizedBox(width: 12.w),
+
+          // Feedback button with improved disabled state
+          Expanded(
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 200),
+              opacity: isPending ? 0.6 : 1.0,
+              child: ElevatedButton(
+                onPressed: isPending
+                    ? null
+                    : () async {
+                        HapticFeedback.selectionClick();
+                        final exists = await FeedbackService()
+                            .feedbackExists(booking.id ?? '');
                         if (exists) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Feedback already submitted'),
+                            SnackBar(
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8.r),
+                              ),
+                              content: Row(
+                                children: [
+                                  Icon(Iconsax.info_circle, color: Colors.white),
+                                  SizedBox(width: 8.w),
+                                  Text('Feedback already submitted'),
+                                ],
+                              ),
+                              backgroundColor: Colors.blue.shade500,
                             ),
                           );
                           return;
                         }
                         Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder:
-                                (context) =>
-                                    FeedbackScreen(bookingId: booking.id ?? ''),
+                          PageRouteBuilder(
+                            pageBuilder: (context, animation, secondaryAnimation) =>
+                                FeedbackScreen(bookingId: booking.id ?? ''),
+                            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                              return SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: const Offset(0, 0.5),
+                                  end: Offset.zero,
+                                ).animate(animation),
+                                child: child,
+                              );
+                            },
                           ),
                         );
                       },
-                      style: OutlinedButton.styleFrom(
-                        padding: EdgeInsets.symmetric(vertical: 12.h),
-                        side: BorderSide(
-                          color:
-                              isPending
-                                  ? Colors.grey.shade300
-                                  : const Color(0xFF1976D2),
-                          width: 0.5,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                      ),
-                      child: Text(
-                        'Give Feedback',
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          letterSpacing: 0.5,
-                          color:
-                              isPending ? Colors.grey : const Color(0xFF1976D2),
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: isPending
+                      ? Colors.grey.shade100
+                      : const Color(0xFF1976D2).withOpacity(0.1),
+                  foregroundColor: isPending
+                      ? Colors.grey
+                      : const Color(0xFF1976D2),
+                  padding: EdgeInsets.symmetric(vertical: 14.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                    side: BorderSide(
+                      color: isPending
+                          ? Colors.grey.shade200
+                          : const Color(0xFF1976D2).withOpacity(0.3),
+                      width: 1.5,
                     ),
                   ),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 10.w,
-                        vertical: 12.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8.r),
-                        border: Border.all(
-                          color: statusColor.withOpacity(0.3),
-                          width: 0.5,
-                        ),
-                      ),
-                      child: Center(
-                        child: Text(
-                          booking.status?.capitalize() ?? '',
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: statusColor,
-                            fontWeight: FontWeight.w400,
-                            letterSpacing: 1
-                          ),
-                        ),
+                  elevation: 0,
+                  disabledBackgroundColor: Colors.grey.shade100,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Iconsax.message_text, size: 18.w),
+                    SizedBox(width: 8.w),
+                    Text(
+                      "Give Feedback",
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
+          ),
+        ],
+      ),
+    ],
+  ),
+),
+          //   Padding(
+          //   padding: EdgeInsets.all(16.w),
+          //   child: Row(
+          //     children: [
+          //       if (isPending) // Show Cancel button only for pending bookings
+          //         Expanded(
+          //           child: OutlinedButton(
+          //             onPressed: () {
+          //               showDialog(
+          //                 context: context,
+          //                 builder: (context) => AlertDialog(
+          //                   title: const Text("Confirm Cancellation"),
+          //                   content: const Text(
+          //                       "Are you sure you want to cancel this booking?"),
+          //                   actions: [
+          //                     TextButton(
+          //                       onPressed: () => Navigator.pop(context),
+          //                       child: const Text("No"),
+          //                     ),
+          //                     TextButton(
+          //                       onPressed: () {
+          //                         Navigator.pop(context);
+          //                         _cancelBooking(booking.id ?? '');
+          //                       },
+          //                       child: const Text("Yes"),
+          //                     ),
+          //                   ],
+          //                 ),
+          //               );
+          //             },
+          //             style: OutlinedButton.styleFrom(
+          //               padding: EdgeInsets.symmetric(vertical: 12.h),
+          //               side: BorderSide(
+          //                 color: Colors.red.shade400,
+          //                 width: 0.5,
+          //               ),
+          //               shape: RoundedRectangleBorder(
+          //                 borderRadius: BorderRadius.circular(8.r),
+          //               ),
+          //             ),
+          //             child: Text(
+          //               'Cancel',
+          //               style: TextStyle(
+          //                 fontSize: 12.sp,
+          //                 letterSpacing: 0.5,
+          //                 color: Colors.red.shade400,
+          //                 fontWeight: FontWeight.w400,
+          //               ),
+          //             ),
+          //           ),
+          //         ),
+          //       if (isPending) SizedBox(width: 12.w),
+                
+          //       // Feedback button
+          //       Expanded(
+          //         child: OutlinedButton(
+          //           onPressed: isPending
+          //               ? null
+          //               : () async {
+          //                   final exists = await FeedbackService()
+          //                       .feedbackExists(booking.id ?? '');
+          //                   if (exists) {
+          //                     ScaffoldMessenger.of(context).showSnackBar(
+          //                       const SnackBar(
+          //                         content: Text('Feedback already submitted'),
+          //                       ),
+          //                     );
+          //                     return;
+          //                   }
+          //                   Navigator.push(context, MaterialPageRoute(builder: (context) => FeedbackScreen(bookingId: booking.id ?? '')));
+                          
+          //                 },
+          //           style: OutlinedButton.styleFrom(
+          //             padding: EdgeInsets.symmetric(vertical: 12.h),
+          //             side: BorderSide(
+          //               color: isPending
+          //                   ? Colors.grey.shade300
+          //                   : const Color(0xFF1976D2),
+          //               width: 0.5,
+          //             ),
+          //             shape: RoundedRectangleBorder(
+          //               borderRadius: BorderRadius.circular(8.r),
+          //             ),
+          //           ),
+          //           child: Text(
+          //             'Give Feedback',
+          //             style: TextStyle(
+          //               fontSize: 12.sp,
+          //               letterSpacing: 0.5,
+          //               color: isPending ? Colors.grey : const Color(0xFF1976D2),
+          //               fontWeight: FontWeight.w400,
+          //             ),
+          //           ),
+          //         ),
+          //       ),
+          //       SizedBox(width: 12.w),
+                
+          //       // Status badge
+          //       Expanded(
+          //         child: Container(
+          //           padding: EdgeInsets.symmetric(
+          //             horizontal: 10.w,
+          //             vertical: 12.h,
+          //           ),
+          //           decoration: BoxDecoration(
+          //             color: statusColor.withOpacity(0.1),
+          //             borderRadius: BorderRadius.circular(8.r),
+          //             border: Border.all(
+          //               color: statusColor.withOpacity(0.3),
+          //               width: 0.5,
+          //             ),
+          //           ),
+          //           child: Center(
+          //             child: Text(
+          //               booking.status?.capitalize() ?? '',
+          //               style: TextStyle(
+          //                 fontSize: 12.sp,
+          //                 color: statusColor,
+          //                 fontWeight: FontWeight.w400,
+          //                 letterSpacing: 1,
+          //               ),
+          //             ),
+          //           ),
+          //         ),
+          //       ),
+          //     ],
+          //   ),
+          // ),
+      
+    
+    
           ],
         ),
       ),

@@ -50,6 +50,7 @@ class AuthServices {
     required String phone,
     required String address,
     required String license,
+    required String vehicle,
     required String password,
     
   }) async {
@@ -63,6 +64,7 @@ class AuthServices {
           'phone': phone,
           'address': address,
           'license_palate': license,
+          'vehicle_name': vehicle,
           'password': password,
         },
       );

@@ -56,6 +56,31 @@ Future<Map<String, int>> fetchBookingStats() async {
 
   return {'total': total, 'upcoming': upcoming};
 }
+Future<bool> cancelBooking(String bookingId) async {
+    try {
+      final response = await _dio.delete('/bookings/$bookingId');
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        return true;
+      } else {
+        debugPrint("Failed to cancel booking. Status: ${response.statusCode}");
+        return false;
+      }
+    } on DioException catch (e) {
+      debugPrint("Dio error cancelling booking: ${e.message}");
+      if (e.response != null) {
+        debugPrint("Response data: ${e.response?.data}");
+        
+        // Show user-friendly error message if available
+        final errorMessage = e.response?.data['message'] ?? 'Failed to cancel booking';
+        throw Exception(errorMessage);
+      }
+      throw Exception("Failed to cancel booking. Please try again.");
+    } catch (e) {
+      debugPrint("Unexpected error cancelling booking: $e");
+      throw Exception("An unexpected error occurred");
+    }
+  }
 
 Future<List<BookingModel>> fetchMyBookings() async {
   final userId = await getUserIdFromPrefs(); 

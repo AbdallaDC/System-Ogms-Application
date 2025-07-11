@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -22,11 +23,9 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final storage = const FlutterSecureStorage();
-  final List<String> _roles = ['Customer', 'Mechanic'];
 
   bool _isLoading = false;
   bool _isPasswordHidden = true;
-  String? _selectedRole;
 
   @override
   Widget build(BuildContext context) {
@@ -119,47 +118,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
-              SizedBox(height: 20.h),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical:3),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(color: Colors.grey.shade200),
-                ),
-                child: DropdownButtonFormField<String>(
-                  value: _selectedRole,
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    prefixIcon: Icon(
-                      Iconsax.profile_2user,
-                      size: 18.sp,
-                      color: Colors.grey.shade500,
-                    ),
-                  ),
-                  
-                  hint: Text(
-                    'Select Role',
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      color: Colors.grey.shade400,
-                    ),
-                  ),
-                  items:
-                      _roles.map((role) {
-                        return DropdownMenuItem(
-                          value: role,
-                          child: Text(role, style: TextStyle(fontSize: 14.sp)),
-                        );
-                      }).toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      _selectedRole = value;
-                    });
-                  },
-                ),
-              ),
-
               SizedBox(height: 24.h),
 
               Container(
@@ -243,13 +201,6 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleLogin() async {
-    if (_selectedRole == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Please select a role.")));
-      return;
-    }
-
     setState(() => _isLoading = true);
 
     final response = await AuthServices().loginUser(
@@ -267,32 +218,18 @@ class _LoginScreenState extends State<LoginScreen> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('user_data', jsonEncode(user));
 
-      // 🟡 Check if selected role matches user's actual role
-      final actualRole =
-          (user['role'] ?? user['userType'] ?? '').toString().toLowerCase();
-      final selectedRole = _selectedRole!.toLowerCase();
+      // Navigate based on role from the server response
+      final role = (user['role'] ?? user['userType'] ?? '').toString().toLowerCase();
 
-      if (actualRole == selectedRole) {
-        if (selectedRole == 'mechanic') {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const MechanicNavigation()),
-          );
-        } else if (selectedRole == 'customer') {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const ClientNavigation()),
-          );
-        } else {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text("Unsupported role.")));
-        }
+      if (role == 'mechanic') {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const MechanicNavigation()),
+        );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Selected role doesn't match your account role."),
-          ),
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const ClientNavigation()),
         );
       }
     } else {
@@ -301,90 +238,6 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     }
   }
-
-  // Future<void> _handleLogin() async {
-  //   if (_selectedRole == null) {
-  //   ScaffoldMessenger.of(context).showSnackBar(
-  //     const SnackBar(content: Text("Please select a role.")),
-  //   );
-  //   return;
-  // }
-  //   setState(() => _isLoading = true);
-
-  //   final response = await AuthServices().loginUser(
-  //     email: _emailController.text.trim(),
-  //     password: _passwordController.text,
-  //   );
-
-  //   setState(() => _isLoading = false);
-
-  //   if (response['success']) {
-  //     final token = response['token'];
-  //     final user = response['user'];
-
-  //     await storage.write(key: 'token', value: token);
-  //     final prefs = await SharedPreferences.getInstance();
-  //     await prefs.setString('user_data', jsonEncode(user));
-
-  //     // Navigate based on role or email
-  //     final role =
-  //         user['role'] ?? user['userType'] ?? ''; // Adjust as per your API
-
-  //     if (role.toLowerCase() == 'mechanic') {
-  //       Navigator.pushReplacement(
-  //         context,
-  //         MaterialPageRoute(builder: (_) => const MechanicNavigation()),
-  //       );
-  //     } else {
-  //       Navigator.pushReplacement(
-  //         context,
-  //         MaterialPageRoute(builder: (_) => const ClientNavigation()),
-  //       );
-  //     }
-  //   } else {
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       const SnackBar(content: Text("Login failed. Check your credentials.")),
-  //     );
-  //   }
-  // }
-
-  // Future<void> _handleLogin() async {
-  //   setState(() => _isLoading = true);
-
-  //   final response = await AuthServices().loginUser(
-  //     email: _emailController.text.trim(),
-  //     password: _passwordController.text,
-  //   );
-
-  //   setState(() => _isLoading = false);
-
-  //   if (response['success']) {
-  //     final token = response['token'];
-  //     final user = response['user'];
-
-  //     await storage.write(key: 'token', value: token);
-  //     final prefs = await SharedPreferences.getInstance();
-  // await prefs.setString('user_data', jsonEncode(user));
-
-  //     // 👇 Check if email or name matches mechanic's identity
-  //     if (user['email'] == 'aballa@example.com') {
-  //       // Navigator.pushReplacementNamed(context, '/mechanic-home');
-  //       // Navigator.push(
-  //       //   context,
-  //       //   MaterialPageRoute(builder: (context) => MechanicNavigation()),
-  //       // );
-  //     } else {
-  //       Navigator.pushReplacement(
-  //         context,
-  //         MaterialPageRoute(builder: (_) => const ClientNavigation()),
-  //       );
-  //     }
-  //   } else {
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       const SnackBar(content: Text("Login failed. Check your credentials.")),
-  //     );
-  //   }
-  // }
 
   Widget _buildTextField({
     required IconData icon,
