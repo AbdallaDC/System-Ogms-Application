@@ -30,7 +30,7 @@ class _PaymentInventoryScreenState extends State<PaymentInventoryScreen> {
   String _selectedMethod = "evc";
   bool _isSubmitting = false;
 
-  final List<String> _methods = ['evc', 'telesom', 'golis'];
+  final List<String> _methods = ['evc'];
   Future<void> _submitPayment() async {
   if (_phoneController.text.trim().isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -162,49 +162,6 @@ class _PaymentInventoryScreenState extends State<PaymentInventoryScreen> {
       ),
       SizedBox(height: 20.h),
 
-      // Payment Method Dropdown
-      Text(
-        "Payment Method",
-        style: TextStyle(
-          fontSize: 12.sp,
-          fontWeight: FontWeight.w400,
-          color: Colors.grey.shade600,
-          letterSpacing: 0.5,
-        ),
-      ),
-      SizedBox(height: 8.h),
-      Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12.r),
-          color: Colors.grey.shade50,
-        ),
-        child: DropdownButtonFormField<String>(
-          value: _selectedMethod,
-          isExpanded: true,
-          icon: Icon(Iconsax.arrow_down_1, size: 18.w),
-          items: _methods.map((method) {
-            return DropdownMenuItem(
-              value: method,
-              child: Text(
-                method.toUpperCase(),
-                style: TextStyle(fontSize: 14.sp),
-              ),
-            );
-          }).toList(),
-          onChanged: (value) => setState(() => _selectedMethod = value!),
-          decoration: InputDecoration(
-            border: InputBorder.none,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 16.w,
-              vertical: 16.h,
-            ),
-          ),
-          style: TextStyle(
-            fontSize: 14.sp,
-            color: Colors.black87,
-          ),
-        ),
-      ),
       const Spacer(),
 
       // Confirm Button

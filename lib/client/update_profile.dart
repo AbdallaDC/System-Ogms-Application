@@ -18,7 +18,9 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
   final _phoneController = TextEditingController();
   final _addressController = TextEditingController();
   final _licenseController = TextEditingController();
+  final _vehicleController = TextEditingController(); 
   final _passwordController = TextEditingController();
+
   bool _isLoading = false;
 
   @override
@@ -78,54 +80,109 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
       width: double.infinity,
       child: ElevatedButton(
         onPressed: () async {
-          setState(() => _isLoading = true);
+  setState(() => _isLoading = true);
 
-          final prefs = await SharedPreferences.getInstance();
-          final userData = prefs.getString('user_data');
+  final prefs = await SharedPreferences.getInstance();
+  final userData = prefs.getString('user_data');
 
-          if (userData == null) {
-            setState(() => _isLoading = false);
-            _showDialog(DialogType.error, "Error", "No user data found. Please log in again.");
-            return;
-          }
+  if (userData == null) {
+    setState(() => _isLoading = false);
+    _showDialog(DialogType.error, "Error", "No user data found. Please log in again.");
+    return;
+  }
 
-          final user = jsonDecode(userData);
-          final userId = user['_id']?.toString() ?? '';
-          if (userId.isEmpty) {
-            setState(() => _isLoading = false);
-            _showDialog(DialogType.error, "Error", "User ID is missing.");
-            return;
-          }
+  final user = jsonDecode(userData);
+  final userId = user['_id']?.toString() ?? '';
+  
+  if (userId.isEmpty) {
+    setState(() => _isLoading = false);
+    _showDialog(DialogType.error, "Error", "User ID is missing.");
+    return;
+  }
 
-          final res = await AuthServices().updateUserProfile(
-            userId: userId,
-            name: _nameController.text.trim(),
-            email: _emailController.text.trim(),
-            phone: _phoneController.text.trim(),
-            address: _addressController.text.trim(),
-            license: _licenseController.text.trim(),
-            password: _passwordController.text.trim().isEmpty ? null : _passwordController.text.trim(),
-          );
+  try {
+    final res = await AuthServices().updateUserProfile(
+      userId: userId,
+      name: _nameController.text.trim(),
+      email: _emailController.text.trim(),
+      phone: _phoneController.text.trim(),
+      address: _addressController.text.trim(),
+      license: _licenseController.text.trim(),
+      vehicleName: _vehicleController.text.trim(), // Add this line
+      password: _passwordController.text.trim().isEmpty ? null : _passwordController.text.trim(),
+    );
 
-          print("API RESPONSE: $res");
+    setState(() => _isLoading = false);
 
-          setState(() => _isLoading = false);
+    if (res['success'] == true) {
+      await AuthServices().updateUserData({
+        ...user,
+        'name': _nameController.text.trim(),
+        'email': _emailController.text.trim(),
+        'phone': _phoneController.text.trim(),
+        'address': _addressController.text.trim(),
+        'license_palate': _licenseController.text.trim(),
+        'vehicle_name': _vehicleController.text.trim(), // Add this line
+      });
 
-          if (res['success'] == true) {
-            await AuthServices().updateUserData({
-              ...user,
-              'name': _nameController.text.trim(),
-              'email': _emailController.text.trim(),
-              'phone': _phoneController.text.trim(),
-              'address': _addressController.text.trim(),
-              'license': _licenseController.text.trim(),
-            });
+      _showDialog(DialogType.success, "Success", "Profile updated successfully!");
+    } else {
+      _showDialog(DialogType.error, "Failed", res['message'] ?? "Update failed");
+    }
+  } catch (e) {
+    setState(() => _isLoading = false);
+    _showDialog(DialogType.error, "Error", "An unexpected error occurred: $e");
+  }
+},
+        // onPressed: () async {
+        //   setState(() => _isLoading = true);
 
-            _showDialog(DialogType.success, "Success", "Profile updated successfully!");
-          } else {
-            _showDialog(DialogType.error, "Failed", res['message'] ?? "Update failed");
-          }
-        },
+        //   final prefs = await SharedPreferences.getInstance();
+        //   final userData = prefs.getString('user_data');
+
+        //   if (userData == null) {
+        //     setState(() => _isLoading = false);
+        //     _showDialog(DialogType.error, "Error", "No user data found. Please log in again.");
+        //     return;
+        //   }
+
+        //   final user = jsonDecode(userData);
+        //   final userId = user['_id']?.toString() ?? '';
+        //   if (userId.isEmpty) {
+        //     setState(() => _isLoading = false);
+        //     _showDialog(DialogType.error, "Error", "User ID is missing.");
+        //     return;
+        //   }
+
+        //   final res = await AuthServices().updateUserProfile(
+        //     userId: userId,
+        //     name: _nameController.text.trim(),
+        //     email: _emailController.text.trim(),
+        //     phone: _phoneController.text.trim(),
+        //     address: _addressController.text.trim(),
+        //     license: _licenseController.text.trim(),
+        //     password: _passwordController.text.trim().isEmpty ? null : _passwordController.text.trim(),
+        //   );
+
+        //   print("API RESPONSE: $res");
+
+        //   setState(() => _isLoading = false);
+
+        //   if (res['success'] == true) {
+        //     await AuthServices().updateUserData({
+        //       ...user,
+        //       'name': _nameController.text.trim(),
+        //       'email': _emailController.text.trim(),
+        //       'phone': _phoneController.text.trim(),
+        //       'address': _addressController.text.trim(),
+        //       'license': _licenseController.text.trim(),
+        //     });
+
+        //     _showDialog(DialogType.success, "Success", "Profile updated successfully!");
+        //   } else {
+        //     _showDialog(DialogType.error, "Failed", res['message'] ?? "Update failed");
+        //   }
+        // },
         style: ElevatedButton.styleFrom(
           padding: EdgeInsets.symmetric(vertical: 16.h),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
@@ -180,28 +237,32 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: 24.h),
-            _buildTextField(label: 'name', controller: _nameController),
-            SizedBox(height: 16.h),
-            _buildTextField(label: 'email', controller: _emailController, inputType: TextInputType.emailAddress),
-            SizedBox(height: 16.h),
-            _buildTextField(label: 'phone', controller: _phoneController, inputType: TextInputType.phone),
-            SizedBox(height: 16.h),
-            _buildTextField(label: 'address', controller: _addressController),
-            SizedBox(height: 16.h),
-            _buildTextField(label: 'license', controller: _licenseController),
-            SizedBox(height: 16.h),
-            _buildTextField(label: 'password', controller: _passwordController, inputType: TextInputType.visiblePassword),
-            SizedBox(height: 32.h),
-            _isLoading
-                ? Center(child: CircularProgressIndicator(strokeWidth: 2))
-                : _buildUpdateButton(gradientColors, context),
-          ],
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 24.h),
+              _buildTextField(label: 'name', controller: _nameController),
+              SizedBox(height: 16.h),
+              _buildTextField(label: 'email', controller: _emailController, inputType: TextInputType.emailAddress),
+              SizedBox(height: 16.h),
+              _buildTextField(label: 'phone', controller: _phoneController, inputType: TextInputType.phone),
+              SizedBox(height: 16.h),
+              _buildTextField(label: 'address', controller: _addressController),
+              SizedBox(height: 16.h),
+              _buildTextField(label: 'license', controller: _licenseController),
+              SizedBox(height: 16.h),
+              _buildTextField(label: 'Vehicle Type', controller: _vehicleController),
+              SizedBox(height: 16.h),
+              _buildTextField(label: 'password', controller: _passwordController, inputType: TextInputType.visiblePassword),
+              SizedBox(height: 32.h),
+              _isLoading
+                  ? Center(child: CircularProgressIndicator(strokeWidth: 2))
+                  : _buildUpdateButton(gradientColors, context),
+            ],
+          ),
         ),
       ),
     );

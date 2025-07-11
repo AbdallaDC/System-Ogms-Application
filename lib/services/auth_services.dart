@@ -352,6 +352,7 @@ Future<Map<String, dynamic>> updateUserProfile({
   required String phone,
   required String address,
   required String license,
+  required String vehicleName,
   String? password,
 }) async {
   try {
@@ -368,33 +369,48 @@ Future<Map<String, dynamic>> updateUserProfile({
     final Map<String, dynamic> data = {
       'name': name,
       'email': email,
-      'role': 'customer',
       'phone': phone,
       'address': address,
-      'license': license,
+      'license_palate': license,  // Note: matches your registration field name
+      'vehicle_name': vehicleName,
     };
 
     if (password != null && password.isNotEmpty) {
       data['password'] = password;
     }
 
-    final response = await _dio.put(
-      'https://online-garage-backend.onrender.com/api/v1/users/$userId',
-      data: data,
-      options: Options(headers: {
-        'Authorization': 'Token $token',
-      }),
+    // Create a temporary Dio instance with the correct base URL
+    final dio = Dio(
+      BaseOptions(
+        baseUrl: 'https://online-garage-backend.onrender.com/api/v1',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Token $token',
+        },
+      ),
     );
 
-    return response.data;
+    final response = await dio.put(
+      '/users/$userId',
+      data: data,
+    );
+
+    debugPrint('Update response: ${response.data}');
+
+    return {
+      'success': true,
+      'message': 'Profile updated successfully',
+      'data': response.data,
+    };
   } on DioException catch (e) {
+    debugPrint('Update error: ${e.response?.data}');
     return {
       'success': false,
-      'message': e.response?.data['message'] ?? 'Update failed',
+      'message': e.response?.data['message'] ?? 'Update failed. Please try again.',
+      'error': e.response?.data,
     };
   }
 }
-
 
   // Clear all auth data (for testing/debugging)
   Future<void> clearAllAuthData() async {

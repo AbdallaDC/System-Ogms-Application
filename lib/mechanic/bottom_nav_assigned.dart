@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iconsax/iconsax.dart';
@@ -6,6 +8,7 @@ import 'package:online_garage_management_system/mechanic/assigned_work.dart';
 import 'package:online_garage_management_system/mechanic/completion_job.dart';
 import 'package:online_garage_management_system/mechanic/mechanic_dashboard.dart';
 import 'package:online_garage_management_system/services/auth_services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MechanicNavigation extends StatefulWidget {
   const MechanicNavigation({super.key});
@@ -16,6 +19,7 @@ class MechanicNavigation extends StatefulWidget {
 
 class _MechanicNavigationState extends State<MechanicNavigation> {
   int _selectedIndex = 0;
+  String? userName;
 
   final List<Widget> _screens = [
     const MechanicDashboardScreen(),
@@ -28,6 +32,27 @@ class _MechanicNavigationState extends State<MechanicNavigation> {
   void _onSelectItem(int index) {
     Navigator.pop(context);
     setState(() => _selectedIndex = index);
+  }
+
+  Future<void> _loadUserName() async {
+    final prefs = await SharedPreferences.getInstance();
+    final userJson = prefs.getString('user_data');
+
+    if (userJson != null) {
+      final user = jsonDecode(userJson);
+      setState(() {
+        userName = user['name'] ?? 'Mechanic';
+      });
+    } else {
+      setState(() {
+        userName = 'Mechanic';
+      });
+    }
+  }
+
+  void initState() {
+    super.initState();
+    _loadUserName();
   }
 
   @override
@@ -75,7 +100,7 @@ class _MechanicNavigationState extends State<MechanicNavigation> {
                     ),
                     SizedBox(height: 8.h),
                     Text(
-                      'Mechanic Panel',
+                      userName ?? 'Mechanic',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 16.sp,
@@ -103,42 +128,7 @@ class _MechanicNavigationState extends State<MechanicNavigation> {
               SizedBox(height: 15),
               const Divider(color: Colors.white54, height: 1),
               SizedBox(height: 10),
-              //               ListTile(
-              //   leading: const Icon(Iconsax.logout, color: Colors.white),
-              //   title: const Text('Logout', style: TextStyle(color: Colors.white)),
-              //   onTap: () async {
-              //     final shouldLogout = await showDialog<bool>(
-              //       context: context,
-              //       builder: (context) => AlertDialog(
-              //         title: const Text('Confirm Logout'),
-              //         content: const Text('Are you sure you want to logout?'),
-              //         actions: [
-              //           TextButton(
-              //             onPressed: () => Navigator.pop(context, false),
-              //             child: const Text('Cancel'),
-              //           ),
-              //           TextButton(
-              //             onPressed: () => Navigator.pop(context, true),
-              //             child: const Text('Logout'),
-              //           ),
-              //         ],
-              //       ),
-              //     );
 
-              //     if (shouldLogout == true) {
-              //       final auth = AuthServices();
-              //       await auth.logout();
-
-              //       if (context.mounted) {
-              //         Navigator.pushAndRemoveUntil(
-              //           context,
-              //           MaterialPageRoute(builder: (_) => const LoginScreen()),
-              //           (route) => false,
-              //         );
-              //       }
-              //     }
-              //   },
-              // ),
               ListTile(
                 leading: Container(
                   padding: const EdgeInsets.all(6),
