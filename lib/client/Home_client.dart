@@ -445,7 +445,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
                 SizedBox(height: 10.h),
                 _buildDrawerItem(
                   icon: Iconsax.box,
-                  title: "Inventory",
+                  title: "Spar Parts",
                   onTap:
                       () => Navigator.push(
                         context,
